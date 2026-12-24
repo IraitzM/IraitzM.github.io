@@ -1,0 +1,138 @@
+---
+title: "NixOS and the 3 a.m. benchmark"
+author: "Iraitz Montalban"
+date: 12-24-2026
+categories: [nixos, python, hpc]
+image: "nixos.webp"
+---
+
+Can you get a 2.17× speedup without changing a single line of Python?
+
+Here are two timings for the very same matrix multiplication, on the same machine, with the same Python environment.
+
+| OpenBLAS thread limit | Median time |
+|----------------------:|------------:|
+| 1                     | 473.8 ms    |
+| 4                     | 218.0 ms    |
+
+Quite a convenient optimisation! Now imagine the first number comes from the job you run every night at 3 a.m. and the second one from your terminal. Chances are the only column in your report is the one on the right.
+
+In the post on [managing Python projects](../pydeps/index.qmd) I wrote about lock files. I can look up the NumPy version in `uv.lock`. But where did I write down that `export OPENBLAS_NUM_THREADS=4` I ran in my terminal?
+
+This is where [NixOS](https://nixos.org/) gets interesting for me. I can put the Python interpreter, the script, the environment variables and the schedule in the same versioned configuration. And I can run the very same job at 11 in the morning.
+
+## The two runs
+
+The numbers above are from a local Linux run with NumPy 2.5.5 and OpenBLAS on an Intel Core i7-13700H. The script allocates both matrices and the output array up front, does one warm-up and takes the median of seven multiplications. Save it as `matmul.py` if you want to give it a try.
+
+```python
+from statistics import median
+from timeit import repeat
+
+import numpy as np
+from threadpoolctl import threadpool_info
+
+rng = np.random.default_rng(42)
+a = rng.random((2048, 2048))
+b = rng.random((2048, 2048))
+out = np.empty_like(a)
+
+
+def multiply():
+    np.matmul(a, b, out=out)
+
+
+multiply()  # Warm up before timing
+times = repeat(multiply, number=1, repeat=7)
+
+print(f"NumPy {np.__version__}")
+for pool in threadpool_info():
+    if pool["user_api"] == "blas":
+        print(pool["internal_api"], pool["version"], "threads", pool["num_threads"])
+print(f"Median {median(times) * 1000:.1f} ms")
+```
+
+If you already have NumPy and [threadpoolctl](https://github.com/joblib/threadpoolctl) installed, you are good to go. Otherwise, with **Nix** and a configured Nixpkgs channel you can get both in a [temporary shell](https://nix.dev/guides/recipes/python-environment), even on another Linux distribution.
+
+```sh
+nix-shell -p 'python3.withPackages (ps: [ ps.numpy ps.threadpoolctl ])'
+```
+
+Run the script twice, each time in a fresh Python process.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 matmul.py
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 python3 matmul.py
+```
+
+Why two variables? [NumPy delegates the multiplication](https://numpy.org/doc/stable/reference/global_state.html) to a linear algebra library. [OpenBLAS reads a different variable](https://www.openmathlib.org/OpenBLAS/docs/runtime_variables/) depending on whether it was built with OpenMP. Check the library and thread count printed by the script before comparing times. If you see `mkl`, for instance, you have a different setup.
+
+## Who runs it at 3 a.m.?
+
+**Nix** is the package manager that gave us the temporary shell. **NixOS** is the Linux distribution that lets us describe the whole machine in much the same way. In particular, we can give a systemd service its own Python environment. No need to keep a virtual environment somewhere in my home directory for the rest of the team to use.
+
+On a NixOS machine, put `matmul.py` in `/etc/nixos/` and save the following [module](https://nix.dev/tutorials/module-system/deep-dive.html) next to it as `benchmark.nix`.
+
+```nix
+{ pkgs, ... }:
+let
+  python = pkgs.python3.withPackages (ps: [ ps.numpy ps.threadpoolctl ]);
+  threads = "1";
+in
+{
+  systemd.services.matmul = {
+    description = "NumPy matrix multiplication benchmark";
+    startAt = "03:00";
+
+    environment = {
+      OPENBLAS_NUM_THREADS = threads;
+      OMP_NUM_THREADS = threads;
+    };
+
+    serviceConfig = {
+      Type = "oneshot";
+      DynamicUser = true;
+      ExecStart = "${python}/bin/python3 ${./matmul.py}";
+    };
+  };
+}
+```
+
+Add `./benchmark.nix` to the existing `imports` list in `/etc/nixos/configuration.nix`, keeping the other entries. On a fresh installation it might look like this.
+
+```nix
+imports = [
+  ./hardware-configuration.nix
+  ./benchmark.nix
+];
+```
+
+Notice the same `python3.withPackages` we used in the shell. Here `pkgs` comes from the machine's Nixpkgs collection, and `${python}/bin/python3` points straight to the interpreter with those two packages. The [`startAt` option](https://github.com/NixOS/nixpkgs/blob/master/nixos/lib/systemd-unit-options.nix) generates a systemd timer for us.
+
+My favourite bit, though, is `${./matmul.py}`. Nix [copies the script into the Nix store](https://nix.dev/manual/nix/stable/language/string-interpolation.html) and puts the resulting path in the service. You can save a half-written optimisation in your editor and go home. Tonight's job will still run the last version you activated.
+
+## No need to stay up late
+
+[`nixos-rebuild test`](https://nixos.org/manual/nixos/stable/#sec-changing-config) activates the configuration on the running machine while keeping the current boot default. Let's have a look at what systemd got and run the service once.
+
+```sh
+sudo nixos-rebuild test
+systemctl cat matmul.service
+systemctl list-timers matmul.timer
+sudo systemctl start matmul.service
+sudo journalctl -u matmul.service -n 10 --no-pager
+```
+
+Look for the two `/nix/store/` paths in `ExecStart` and the line reporting the OpenBLAS thread count in the journal. Now change `threads` to `"4"` in `benchmark.nix` and repeat the commands. You should see the same interpreter and script paths, and a different thread count.
+
+Once you are happy with the setup, `sudo nixos-rebuild switch` makes it the default for subsequent boots. NixOS keeps previous system configurations as *generations*. If an upgrade breaks the job, you can boot a previous generation or use `sudo nixos-rebuild switch --rollback`. That brings back the earlier service and its dependencies. Any results the job has written to disk stay where they are.
+
+## Would I change distributions for this?
+
+For a single matrix multiplication? I would probably stick to the two lines in the terminal.
+
+For a machine that several people use to [run experiments](../computing4ai/index.qmd), I would keep the module and the script in Git. I would also pin the revision of Nixpkgs. The example above uses whatever revision the machine has configured, so rebuilding from the same files six months later could give you a different NumPy. If you manage the system with a flake, commit its [`flake.lock`](https://nix.dev/manual/nix/stable/command-ref/new-cli/nix3-flake.html) as well.
+
+Incidentally, a second run of the two commands on the same machine gave **439.2 ms** and **105.1 ms**. Same code, same thread limits, quite a different speedup. CPU frequency and whatever else is running on the machine still matter. The nice thing about having the service around is that anyone on the team with access can rerun the nightly job without first asking me what I had in my terminal.
+
+I hope this saves you some work!

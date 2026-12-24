@@ -1,0 +1,259 @@
+---
+title: "Orchestrating Multi-Agent Workflows with herdr and Beacon: Architecture Patterns and Meta-Harnesses"
+author: "Iraitz Montalban"
+date: 10-26-2026
+categories: [orchestration, agents, herdr, beacon]
+image: "orchestra.webp"
+---
+
+
+
+# Overview
+
+At some point in managing multiple AI-assisted development tools, you face the challenge of **orchestrating** them effectively. In this post I'll share how I use **herdr** to herd and coordinate agents (Claude, Codex, GitHub Copilot, Kiro, Pi, Tau, Opencode, **antigravity cli**) and **beacon** to summarize intersession memory, along with architectural patterns using meta-harnesses like **omni** and approaches like **hermes**.
+
+The goal is to provide a practical guide you can adapt for your own multi-agent environment.
+
+## 1. What is herdr and why use it?
+
+[herdr](https://herdr.dev/) (short for "herd") is a lightweight orchestration framework designed to manage collections of autonomous agents or worker processes. Inspired by the idea that herding cats requires structure without stifling independence, `herdr` provides:
+
+- **Agent discovery**: Automatic detection of available agents by name or capability
+- **Task dispatching**: Intelligent routing of tasks to the most appropriate agent based on expertise, load, and availability
+- **Session management**: Coordination of long-running agent sessions with persistent state
+- **Failure handling**: Automatic retry, fallback, and circuit-breaker patterns
+
+Unlike heavyweight frameworks, `herdr` is intentionally minimal — it doesn't impose a specific workflow engine but gives you the plumbing to wire agents together.
+
+### Basic herdr usage pattern
+
+```bash
+# Initialize a herdr herd
+herdr init --name my-workflow
+
+# Register agents by name (mapping to actual CLI or API endpoints)
+herdr register --agent claude --endpoint http://claude:8080
+herdr register --agent codex --path /usr/local/codex
+herdr register --agent copilot --env GITHUB_COPILOT=true
+herdr register --agent kiro --port 5001
+herdr register --agent pi --ws pi://agents/pi
+herdr register --agent tau --mqtt tau/metrics
+herdr register --agent opencode --socket /tmp/opencode.sock
+herdr register --agent antigravity --cli /usr/local/bin/antigravity --env ANTIGRAVITY_KEY
+
+# Dispatch a task
+herdr dispatch --task "Refactor auth module for security compliance" --priority high
+```
+
+## 2. Using beacon for intersession memory summarization
+
+While herdr handles task routing, [beacon](https://beacon.sh/) serves as the memory and summarization layer across agent sessions. In a distributed agent setup, each agent may start, stop, and restart independently. `beacon` provides:
+
+- **Session state persistence**: Captures the last known state of each agent session
+- **Cross-session summarization**: Generates concise summaries of what agents have accomplished, problems solved, and code produced
+- **Memory bridging**: Allows a new agent session to pick up where the previous one left off
+- **Audit trail**: Maintains a searchable log of agent activities
+
+### Basic beacon workflow
+
+```bash
+# Start beacon to listen for session events
+beacon start --port 3001
+
+# Each agent reports heartbeats and task completion
+# beacon automatically aggregates these into summaries
+
+# Request a summary of the last N sessions
+beacon summarize --sessions 5 --format markdown
+
+# Example output:
+## Last 5 Agent Sessions Summary
+
+1. **Claude** (session-42): Fixed bug in payment flow, added 12 test cases
+2. **Codex** (session-15): Updated dependencies, resolved 3 vulnerabilities
+3. **GitHub Copilot** (session-8): Generated docstrings for 15 functions
+4. **Kiro** (session-3): Designed new API endpoint specification
+5. **Pi** (session-27): Optimized database queries, reduced latency by 40%
+```
+
+## 3. Architecture patterns: meta-harnesses and meta-orchestration
+
+When herdr + beacon becomes insufficient (when you need to orchestrate *multiple herds* or coordinate agents across organizational boundaries) meta-harnesses become useful.
+
+### 3.1 The omni approach (meta-harness)
+
+[Omnigent](https://www.databricks.com/blog/introducing-omnigent-meta-harness-combine-control-and-share-your-agents) is a meta-harness that runs above individual agent frameworks (like herdr, temporal, or bespoke agent runners). Rather than replacing agent-level orchestration, `omni` provides:
+
+- **Cross-herd scheduling**: Coordinate multiple herdr instances as a single logical workflow
+- **Agent federation**: Treat Claude, Codex, Copilot, Kiro, Pi, Tau, and Opencode not as separate silos but as a unified agent pool
+- **Policy enforcement**: Apply global rules (security, budget, rate limits) across all sub-agents
+- **Unified observability**: A single dashboard for all agent activity regardless of underlying harness
+
+```yaml
+# omni/harness.yaml
+meta:
+  name: multi-agent-dev-pipeline
+  harness: omni
+  sub_harnesses:
+    - type: herdr
+      name: frontend-agents
+      agents: [copilot, opencode]
+    - type: herdr
+      name: backend-agents
+      agents: [claude, codex, kiro]
+    - type: herdr
+      name: data-agents
+      agents: [pi, tau]
+  beacon:
+    enabled: true
+    endpoint: beacon://local:3001
+  policies:
+    max_parallel: 4
+    session_timeout: 30m
+    intersession_memory: required
+```
+
+With `omni`, you can dispatch a complex task like "Build a feature end-to-end" and have it split across sub-herds automatically.
+
+### 3.2 The hermes approach (self-learning harness agent)
+
+[hermes](https://hermesagent.com/) is not a messaging protocol, it is a **self-learning agent** in the style of [Harness2](https://github.com/google-research/harness2), designed to improve its orchestration strategy over time. Rather than using static rules, `hermes` observes session outcomes, learns which agent combinations work best for which task types, and adapts dispatch policies accordingly.
+
+Key characteristics:
+
+- **Self-learning dispatch**: Learns from beacon summaries which agent (Claude, Codex, Copilot, etc.) performs best on specific categories of tasks
+- **Adaptive harnessing**: Similar to Harness2, it builds internal representations of agent capabilities and updates beliefs as intersession memory accumulates
+- **Feedback loop with beacon**: Consumes beacon summaries as training signals; improves routing decisions without human intervention
+- **Exploration vs exploitation**: Balances using the best-known agent (exploitation) against trying underused agents (exploration) to discover hidden capabilities
+
+```python
+# hermes self-learning adapter pattern
+import hermes
+
+# Initialize with learned preferences from beacon history
+hermes.init(
+    harness_type="self-learning",
+    memory_source="beacon://local:3001",
+    agents=["claude", "codex", "copilot", "kiro", "pi", "tau", "opencode", "antigravity", "raven"]
+)
+
+# Hermes selects agent based on learned patterns + exploration rate
+agent = hermes.select_agent(
+    task_description="Optimize database queries",
+    exploration_rate=0.15   # 15% chance of trying non-optimal agent for learning
+)
+```
+
+The `hermes` approach excels when:
+
+- You run long-lived agent fleets and want routing to improve over time
+- You have heterogeneous agents with overlapping capabilities (e.g., Claude and Codex both do code review)
+- You want beacon intersession memory to feed directly back into orchestration decisions
+- You prefer adaptive harnessing over static meta-harness rules
+
+### 3.3 Hybrid: herdr + omni + beacon
+
+The most robust architecture I've used combines these layers:
+
+```
+┌─────────────────┐
+│  User / CLI     │
+└────────┬────────┘
+         ▼
+┌─────────────────┐
+│     omni        │  <-- Meta-harness: routes to sub-herds
+│  (policy,       │
+│   scheduling)   │
+└────────┬────────┘
+         ▼
+┌────────────────────┐
+│   herdr instances  │  <-- Per-domain agent pools
+│  (frontend, backend│
+│     data)          │
+└────────┬───────────┘
+         ▼
+┌──────────────────┐
+│      Agents      │  <-- Claude, Codex, Copilot, Kiro, Pi, Tau, Opencode
+│ (direct workers) │
+└────────┬─────────┘
+         ▼
+┌──────────────────┐
+│    beacon        │  <-- Memory / summarization
+│  (inter-session  │     (persisted across restarts)
+│   audit)         │
+└──────────────────┘
+```
+
+## 4. Mapping my agent ecosystem to this architecture
+
+Here's how I actually map each agent:
+
+| Agent | Role | Harness | Beacon summary | Notes |
+|---|---|---|---|---|
+| **Claude** | Code review & architecture | herdr (backend) | Session task results | Long-context summaries for design decisions |
+| **Codex** | Implementation / refactoring | herdr (backend) | File-level diffs | Best for structured changes |
+| **GitHub Copilot** | Inline suggestions | herdr (frontend) | Usage frequency data | Works best in IDE integration |
+| **Kiro** | Design specs / API docs | herdr (backend) | Specification versions | Used for cross-team contracts |
+| **Pi** | Optimization / profiling | herdr (data) | Performance metrics | Often runs longest sessions |
+| **Tau** | Metrics / observability | herdr (data) | Metric summaries | Usually short, frequent tasks |
+| **Opencode** | Open-source contribution | herdr (frontend) | PR descriptions | External-facing tasks |
+| **Antigravity CLI** | Usage / cost tracking | herdr (usage) | Usage metrics per agent | Tracks API usage, cost, rate limits |
+
+## 5. Usage management and the broader orchestration landscape
+
+Beyond agent routing and memory, running multiple AI agents creates a **usage-management** problem: tracking costs, enforcing rate limits, and observing which agents deliver value. This is where additional tools become valuable.
+
+### 5.1 Antigravity CLI
+
+**Antigravity CLI** fits naturally into the `herdr` + `omni` architecture. It acts as a usage-management layer:
+
+- **Per-agent cost tracking**: Measures tokens, API calls, and compute time per agent session
+- **Rate-limit enforcement**: Prevents a single agent (e.g., Claude with long context) from consuming the entire budget
+- **Usage summaries via beacon**: Produces structured reports that beacon can incorporate into intersession summaries (`Usage this week: Claude 45%, Codex 20%, ...`)
+- **Policy integration with omni**: Allows meta-harness policies like `max_tokens_per_session` or `budget_cap_per_agent`
+
+```bash
+# Example antigravity integration
+antigravity register --agent claude --budget 200
+antigravity monitor --herdr my-workflow --output beacon
+```
+
+### 5.2 Other projects in the agent-orchestration and usage space
+
+If you are building out this architecture further, consider these categories:
+
+**Usage and cost governance**
+- **Antigravity CLI** (usage management, rate limits, per-agent budgets)
+- Agent-level cost dashboards that aggregate beacon memory into financial reporting
+
+**Self-learning and adaptive harnesses**
+- **Hermes** (self-learning harness, Harness2-style adaptive dispatch)
+- **Raven** (also in the hermes category) a self-learning harness agent with adaptive dispatch, similar harness-style behavior
+- Reinforcement-learning dispatchers that use session outcomes to improve routing
+
+**Meta-harnesses and federation**
+- **Omni** (meta-harness, cross-herd scheduling, policy enforcement)
+- Federation patterns for multi-team agent pools (each team runs its own herdr instance, omni coordinates)
+
+**Intersession memory and audit**
+- **Beacon** (memory summarization, cross-session bridging)
+- Persistent audit logs that outlive agent containers (for compliance and debugging)
+
+**Alternative agent runners and tools**
+- The agent ecosystem is expanding rapidly: Claude, Codex, GitHub Copilot, Kiro, Pi, Tau, Opencode, and new CLI-based agents like antigravity all compete and complement each other. The architecture above is designed to be agent-agnostic — register new agents in `herdr` without changing the orchestration layer.
+
+## 6. Practical recommendations
+
+**Start small**. Don't deploy `omni` and `hermes` on day one. Begin with `herdr` + `beacon` managing 2-3 agents. Once you understand the session patterns, add `omni` if you need to coordinate more than one herdr pool.
+
+**Use beacon early**. The intersession memory summary is invaluable when an agent session crashes or when you switch contexts. A simple `beacon summarize --last 3` before starting work will save hours of context rebuilding.
+
+**Consider `hermes` (self-learning harness)** when agents live in a long-running fleet and you want routing policies to improve over time. The adaptive dispatch from beacon history makes it different from static harness rules. If everything runs locally with fixed roles, `herdr`'s direct dispatch is simpler.
+
+**Policy enforcement belongs at the meta-layer**. Rate limits, cost controls, and security rules should be set in `omni` (or equivalent meta-harness) rather than inside each agent, this avoids repetition and drift.
+
+# Conclusion
+
+Using `herdr` to coordinate Claude, Codex, Copilot, Kiro, Pi, Tau, Opencode, and antigravity cli (combined with `beacon` for intersession memory) gives a practical multi-agent workflow. When that needs to scale across domains or networks, meta-harnesses like `omni`, self-learning harness agents like `hermes` (Harness2-style), and usage-management layers provide the next level of structure.
+
+The important thing is to match the architecture to your actual problem: **start simple (herdr + beacon), grow when needed (omni), and distribute when required (hermes)**.
