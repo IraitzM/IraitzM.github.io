@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -41,14 +41,15 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-listing/quarto-listing.js"></script>
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-12a87ce4a3db8ae78ad34dc8821cdee3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -98,12 +99,6 @@ ul.task-list li input[type="checkbox"] {
       window['quarto-listing-loaded']();
     }
   });
-
-  window.addEventListener('hashchange',() => {
-    if (window['quarto-listing-loaded']) {
-      window['quarto-listing-loaded']();
-    }
-  })
   </script>
 <!-- Google tag (gtag.js) -->
 <script async="" src="https://www.googletagmanager.com/gtag/js?id=G-MXHDHE1HP5"></script>
@@ -155,25 +150,22 @@ window.Quarto = {
 
 <link rel="stylesheet" href="styles.css">
 <meta property="og:title" content="Iraitz’s blog">
-<meta property="og:image" content="https://IraitzM.github.io/posts/packaging/packaging.png">
+<meta property="og:image" content="https://IraitzM.github.io/posts/nixos/nixos.webp">
 <meta property="og:site_name" content="Iraitz’s blog">
-<meta property="og:image:height" content="1024">
-<meta property="og:image:width" content="1024">
 </head>
 
-<body class="nav-fixed quarto-light">
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top quarto-banner">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="./index.html">
     <span class="navbar-title">Iraitz’s blog</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -196,6 +188,7 @@ window.Quarto = {
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -227,9 +220,9 @@ window.Quarto = {
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         
-    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(10)</span></div><div class="category" data-category="Ym9va3M=">books <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2hlYXRzaGVldHM=">cheatsheets <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2xlYW4lMjBjb2Rl">clean code <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZGVwZW5kZW5jaWVz">dependencies <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZG9jcw==">docs <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aW5mZXJlbmNl">inference <span class="quarto-category-count">(1)</span></div><div class="category" data-category="a3ViZXJuZXRlcw==">kubernetes <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bW9kdWxhcg==">modular <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bW9qbw==">mojo <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bmV3cw==">news <span class="quarto-category-count">(1)</span></div><div class="category" data-category="b3JjaGVzdHJhdGlvbg==">orchestration <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cGFja2FnaW5n">packaging <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cGlwZWxpbmVz">pipelines <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHl0aG9u">python <span class="quarto-category-count">(6)</span></div><div class="category" data-category="cmVzb3VyY2Vz">resources <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2t5bG9z">skylos <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2t5cGlsb3Q=">skypilot <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2x1cm0=">slurm <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGFza3M=">tasks <span class="quarto-category-count">(1)</span></div></div></div>
+    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(12)</span></div><div class="category" data-category="YWdlbnRz">agents <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YmVhY29u">beacon <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Ym9va3M=">books <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2hlYXRzaGVldHM=">cheatsheets <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2xlYW4lMjBjb2Rl">clean code <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZGVwZW5kZW5jaWVz">dependencies <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZG9jcw==">docs <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aGVyZHI=">herdr <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aHBj">hpc <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aW5mZXJlbmNl">inference <span class="quarto-category-count">(1)</span></div><div class="category" data-category="a3ViZXJuZXRlcw==">kubernetes <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bW9kdWxhcg==">modular <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bW9qbw==">mojo <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bmV3cw==">news <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bml4b3M=">nixos <span class="quarto-category-count">(1)</span></div><div class="category" data-category="b3JjaGVzdHJhdGlvbg==">orchestration <span class="quarto-category-count">(2)</span></div><div class="category" data-category="cGFja2FnaW5n">packaging <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cGlwZWxpbmVz">pipelines <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHl0aG9u">python <span class="quarto-category-count">(7)</span></div><div class="category" data-category="cmVzb3VyY2Vz">resources <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2t5bG9z">skylos <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2t5cGlsb3Q=">skypilot <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2x1cm0=">slurm <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGFza3M=">tasks <span class="quarto-category-count">(1)</span></div></div></div>
 <!-- main -->
-<main class="content quarto-banner-title-block column-page-left" id="quarto-document-content">
+<main class="content quarto-banner-title-block column-page-left" id="quarto-document-content" tabindex="-1">
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PLKHBRCG" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
@@ -244,15 +237,89 @@ window.Quarto = {
 
 <div class="quarto-listing quarto-listing-container-default" id="listing-listing">
 <div class="list quarto-listing-default">
-<div class="quarto-post image-right" data-index="0" data-categories="cGFja2FnaW5nJTJDcHl0aG9u" data-listing-date-sort="1792886400000" data-listing-file-modified-sort="1793005816896" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1315">
-<div class="thumbnail"><a href="./posts/packaging/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="0" data-categories="bml4b3MlMkNweXRob24lMkNocGM=" data-listing-date-sort="1798070400000" data-listing-file-modified-sort="1798103938078" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1027">
+<div class="thumbnail"><a href="./posts/nixos/index.html" class="no-external-icon">
+
+<img loading="lazy" src="./posts/nixos/nixos.webp" class="thumbnail-image">
+
+</a></div>
+<div class="body">
+<h3 class="no-anchor listing-title">
+<a href="./posts/nixos/index.html" class="no-external-icon">NixOS and the 3 a.m. benchmark</a>
+</h3>
+<div class="listing-categories">
+
+<div class="listing-category" onclick="window.quartoListingCategory('bml4b3M='); return false;">nixos</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('cHl0aG9u'); return false;">python</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('aHBj'); return false;">hpc</div>
+
+</div>
+<div class="listing-description">
+<a href="./posts/nixos/index.html" class="no-external-icon">
+Can you get a 2.17× speedup without changing a single line of Python?
+</a>
+</div>
+</div>
+<div class="metadata">
+<a href="./posts/nixos/index.html" class="no-external-icon">
+<div class="listing-date">
+Dec 24, 2026
+</div>
+<div class="listing-author">
+Iraitz Montalban
+</div>
+</a>
+</div>
+</div>
+<div class="quarto-post image-right" data-index="1" data-categories="b3JjaGVzdHJhdGlvbiUyQ2FnZW50cyUyQ2hlcmRyJTJDYmVhY29u" data-listing-date-sort="1792972800000" data-listing-file-modified-sort="1798103938069" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1789">
+<div class="thumbnail"><a href="./posts/agent-orchestration/index.html" class="no-external-icon">
+
+<img loading="lazy" src="./posts/agent-orchestration/orchestra.webp" class="thumbnail-image">
+
+</a></div>
+<div class="body">
+<h3 class="no-anchor listing-title">
+<a href="./posts/agent-orchestration/index.html" class="no-external-icon">Orchestrating Multi-Agent Workflows with herdr and Beacon: Architecture Patterns and Meta-Harnesses</a>
+</h3>
+<div class="listing-categories">
+
+<div class="listing-category" onclick="window.quartoListingCategory('b3JjaGVzdHJhdGlvbg=='); return false;">orchestration</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('YWdlbnRz'); return false;">agents</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('aGVyZHI='); return false;">herdr</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('YmVhY29u'); return false;">beacon</div>
+
+</div>
+<div class="listing-description">
+<a href="./posts/agent-orchestration/index.html" class="no-external-icon">
+At some point in managing multiple AI-assisted development tools, you face the challenge of <strong>orchestrating</strong> them effectively. In this post I’ll share how I use <strong>herdr</strong> to herd…<strong></strong><strong></strong><strong></strong><strong></strong>
+</a>
+</div>
+</div>
+<div class="metadata">
+<a href="./posts/agent-orchestration/index.html" class="no-external-icon">
+<div class="listing-date">
+Oct 26, 2026
+</div>
+<div class="listing-author">
+Iraitz Montalban
+</div>
+</a>
+</div>
+</div>
+<div class="quarto-post image-right" data-index="2" data-categories="cGFja2FnaW5nJTJDcHl0aG9u" data-listing-date-sort="1792886400000" data-listing-file-modified-sort="1798103938080" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1315">
+<div class="thumbnail"><a href="./posts/packaging/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/packaging/packaging.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/packaging/index.html" class="no-external">Packaging and shipping Python packages</a>
+<a href="./posts/packaging/index.html" class="no-external-icon">Packaging and shipping Python packages</a>
 </h3>
 <div class="listing-categories">
 
@@ -261,12 +328,14 @@ window.Quarto = {
 <div class="listing-category" onclick="window.quartoListingCategory('cHl0aG9u'); return false;">python</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/packaging/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/packaging/index.html" class="no-external-icon">
 Packaging a Python project, particularly when compiled, has always been an added complexity for any added value proposition. Releasing a package is a whole different beast…
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/packaging/index.html" class="no-external">
+<a href="./posts/packaging/index.html" class="no-external-icon">
 <div class="listing-date">
 Oct 25, 2026
 </div>
@@ -276,15 +345,15 @@ Iraitz Montalban
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="1" data-categories="aW5mZXJlbmNlJTJDbW9kdWxhciUyQ21vam8=" data-listing-date-sort="1786406400000" data-listing-file-modified-sort="1793005816894" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1092">
-<div class="thumbnail"><a href="./posts/max/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="3" data-categories="aW5mZXJlbmNlJTJDbW9kdWxhciUyQ21vam8=" data-listing-date-sort="1786406400000" data-listing-file-modified-sort="1798103938078" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1092">
+<div class="thumbnail"><a href="./posts/max/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/max/icon.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/max/index.html" class="no-external">MAX from Modular</a>
+<a href="./posts/max/index.html" class="no-external-icon">MAX from Modular</a>
 </h3>
 <div class="listing-categories">
 
@@ -295,12 +364,14 @@ Iraitz Montalban
 <div class="listing-category" onclick="window.quartoListingCategory('bW9qbw=='); return false;">mojo</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/max/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/max/index.html" class="no-external-icon">
 Serving AI models has become a default requirement for most teams, but the tooling landscape is fragmented: vLLM here, TensorRT-LLM there, llama.cpp for the laptop, each…
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/max/index.html" class="no-external">
+<a href="./posts/max/index.html" class="no-external-icon">
 <div class="listing-date">
 Aug 11, 2026
 </div>
@@ -310,15 +381,15 @@ Iraitz Montalban
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="2" data-categories="cHl0aG9uJTJDY2xlYW4lMjBjb2RlJTJDc2t5bG9z" data-listing-date-sort="1768780800000" data-listing-file-modified-sort="1793005816885" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="1" data-listing-word-count-sort="76">
-<div class="thumbnail"><a href="./posts/deadcode/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="4" data-categories="cHl0aG9uJTJDY2xlYW4lMjBjb2RlJTJDc2t5bG9z" data-listing-date-sort="1768780800000" data-listing-file-modified-sort="1798103938070" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="1" data-listing-word-count-sort="76">
+<div class="thumbnail"><a href="./posts/deadcode/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/deadcode/logo.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/deadcode/index.html" class="no-external">Dead code out</a>
+<a href="./posts/deadcode/index.html" class="no-external-icon">Dead code out</a>
 </h3>
 <div class="listing-categories">
 
@@ -329,12 +400,14 @@ Iraitz Montalban
 <div class="listing-category" onclick="window.quartoListingCategory('c2t5bG9z'); return false;">skylos</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/deadcode/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/deadcode/index.html" class="no-external-icon">
 Skylos is one of those functionalities that will help you remove dead code but also check for vulnerabilities in your code. This is particularly convenient when translating…
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/deadcode/index.html" class="no-external">
+<a href="./posts/deadcode/index.html" class="no-external-icon">
 <div class="listing-date">
 Jan 19, 2026
 </div>
@@ -344,15 +417,15 @@ Iraitz Montalban
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="3" data-categories="c2x1cm0lMkNrdWJlcm5ldGVzJTJDc2t5cGlsb3Q=" data-listing-date-sort="1768608000000" data-listing-file-modified-sort="1793005816884" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="8" data-listing-word-count-sort="1401">
-<div class="thumbnail"><a href="./posts/computing4ai/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="5" data-categories="c2x1cm0lMkNrdWJlcm5ldGVzJTJDc2t5cGlsb3Q=" data-listing-date-sort="1768608000000" data-listing-file-modified-sort="1798103938069" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="8" data-listing-word-count-sort="1401">
+<div class="thumbnail"><a href="./posts/computing4ai/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/computing4ai/icon.webp" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/computing4ai/index.html" class="no-external">Computing for experiments</a>
+<a href="./posts/computing4ai/index.html" class="no-external-icon">Computing for experiments</a>
 </h3>
 <div class="listing-categories">
 
@@ -363,12 +436,14 @@ Iraitz Montalban
 <div class="listing-category" onclick="window.quartoListingCategory('c2t5cGlsb3Q='); return false;">skypilot</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/computing4ai/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/computing4ai/index.html" class="no-external-icon">
 When running experiments — whether large-scale quantum simulations or heavy AI workloads such as model training and fine-tuning — managing compute, data, and software…
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/computing4ai/index.html" class="no-external">
+<a href="./posts/computing4ai/index.html" class="no-external-icon">
 <div class="listing-date">
 Jan 17, 2026
 </div>
@@ -378,15 +453,15 @@ Iraitz Montalban
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="4" data-categories="b3JjaGVzdHJhdGlvbiUyQ3BpcGVsaW5lcyUyQ3B5dGhvbg==" data-listing-date-sort="1754179200000" data-listing-file-modified-sort="1793005816894" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1653">
-<div class="thumbnail"><a href="./posts/orchestration/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="6" data-categories="b3JjaGVzdHJhdGlvbiUyQ3BpcGVsaW5lcyUyQ3B5dGhvbg==" data-listing-date-sort="1754179200000" data-listing-file-modified-sort="1798103938079" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1653">
+<div class="thumbnail"><a href="./posts/orchestration/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/orchestration/orchestra.webp" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/orchestration/index.html" class="no-external">Orchestration</a>
+<a href="./posts/orchestration/index.html" class="no-external-icon">Orchestration</a>
 </h3>
 <div class="listing-categories">
 
@@ -397,12 +472,14 @@ Iraitz Montalban
 <div class="listing-category" onclick="window.quartoListingCategory('cHl0aG9u'); return false;">python</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/orchestration/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/orchestration/index.html" class="no-external-icon">
 At some point, other than scheduling tasks you may need to orchestrate some complex workflows. It often requires setting up complex architectures and thinking about the…
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/orchestration/index.html" class="no-external">
+<a href="./posts/orchestration/index.html" class="no-external-icon">
 <div class="listing-date">
 Aug 3, 2025
 </div>
@@ -412,15 +489,15 @@ Iraitz Montalban
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="5" data-categories="cmVzb3VyY2VzJTJDYm9va3MlMkNjaGVhdHNoZWV0cw==" data-listing-date-sort="1752537600000" data-listing-file-modified-sort="1793005816897" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="2" data-listing-word-count-sort="396">
-<div class="thumbnail"><a href="./posts/resources/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="7" data-categories="cmVzb3VyY2VzJTJDYm9va3MlMkNjaGVhdHNoZWV0cw==" data-listing-date-sort="1752537600000" data-listing-file-modified-sort="1798103938081" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="2" data-listing-word-count-sort="396">
+<div class="thumbnail"><a href="./posts/resources/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/resources/icon.webp" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/resources/index.html" class="no-external">Helpful resources</a>
+<a href="./posts/resources/index.html" class="no-external-icon">Helpful resources</a>
 </h3>
 <div class="listing-categories">
 
@@ -431,12 +508,14 @@ Iraitz Montalban
 <div class="listing-category" onclick="window.quartoListingCategory('Y2hlYXRzaGVldHM='); return false;">cheatsheets</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/resources/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/resources/index.html" class="no-external-icon">
 I often come across interesting resources, but they tend to get lost among my bookmarks. This post is a living collection of the ones I want to revisit, shared in case they…
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/resources/index.html" class="no-external">
+<a href="./posts/resources/index.html" class="no-external-icon">
 <div class="listing-date">
 Jul 15, 2025
 </div>
@@ -446,15 +525,15 @@ Iraitz Montalban
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="6" data-categories="dGFza3MlMkNweXRob24=" data-listing-date-sort="1751673600000" data-listing-file-modified-sort="1793005816897" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1796">
-<div class="thumbnail"><a href="./posts/tasks/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="8" data-categories="dGFza3MlMkNweXRob24=" data-listing-date-sort="1751673600000" data-listing-file-modified-sort="1798103938081" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1796">
+<div class="thumbnail"><a href="./posts/tasks/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/tasks/tasks.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/tasks/index.html" class="no-external">Task automation</a>
+<a href="./posts/tasks/index.html" class="no-external-icon">Task automation</a>
 </h3>
 <div class="listing-categories">
 
@@ -463,12 +542,14 @@ Iraitz Montalban
 <div class="listing-category" onclick="window.quartoListingCategory('cHl0aG9u'); return false;">python</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/tasks/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/tasks/index.html" class="no-external-icon">
 Keeping track of the tasks to run and remembering commands might be challenging, at least it is for me. That is why many repositories already count with task running files…
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/tasks/index.html" class="no-external">
+<a href="./posts/tasks/index.html" class="no-external-icon">
 <div class="listing-date">
 Jul 5, 2025
 </div>
@@ -478,15 +559,15 @@ Iraitz Montalban
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="7" data-categories="ZGVwZW5kZW5jaWVzJTJDcHl0aG9u" data-listing-date-sort="1751500800000" data-listing-file-modified-sort="1793005816896" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="703">
-<div class="thumbnail"><a href="./posts/pydeps/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="9" data-categories="ZGVwZW5kZW5jaWVzJTJDcHl0aG9u" data-listing-date-sort="1751500800000" data-listing-file-modified-sort="1798103938080" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="703">
+<div class="thumbnail"><a href="./posts/pydeps/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/pydeps/pydeps.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/pydeps/index.html" class="no-external">Python project management</a>
+<a href="./posts/pydeps/index.html" class="no-external-icon">Python project management</a>
 </h3>
 <div class="listing-categories">
 
@@ -495,12 +576,14 @@ Iraitz Montalban
 <div class="listing-category" onclick="window.quartoListingCategory('cHl0aG9u'); return false;">python</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/pydeps/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/pydeps/index.html" class="no-external-icon">
 There are som many <em>requirements.txt</em> files out there. Oh man. I do struggle every time somebody asks for the requirements file. There are so many options much better than that.
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/pydeps/index.html" class="no-external">
+<a href="./posts/pydeps/index.html" class="no-external-icon">
 <div class="listing-date">
 Jul 3, 2025
 </div>
@@ -510,15 +593,15 @@ Iraitz Montalban
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="8" data-categories="ZG9jcyUyQ3B5dGhvbg==" data-listing-date-sort="1750896000000" data-listing-file-modified-sort="1793005816896" data-listing-date-modified-sort="1751328000000" data-listing-reading-time-sort="2" data-listing-word-count-sort="351">
-<div class="thumbnail"><a href="./posts/quarto/post.html" class="no-external">
+<div class="quarto-post image-right" data-index="10" data-categories="ZG9jcyUyQ3B5dGhvbg==" data-listing-date-sort="1750896000000" data-listing-file-modified-sort="1798103938080" data-listing-date-modified-sort="1751328000000" data-listing-reading-time-sort="2" data-listing-word-count-sort="351">
+<div class="thumbnail"><a href="./posts/quarto/post.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/quarto/quarto.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/quarto/post.html" class="no-external">Documentation and sites</a>
+<a href="./posts/quarto/post.html" class="no-external-icon">Documentation and sites</a>
 </h3>
 <div class="listing-categories">
 
@@ -527,12 +610,14 @@ Iraitz Montalban
 <div class="listing-category" onclick="window.quartoListingCategory('cHl0aG9u'); return false;">python</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/quarto/post.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/quarto/post.html" class="no-external-icon">
 Documentation sites are probably one of the most valuable resources a developer or researcher can have. A good documentation site is priceless. I have been developing…
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/quarto/post.html" class="no-external">
+<a href="./posts/quarto/post.html" class="no-external-icon">
 <div class="listing-date">
 Jun 26, 2025
 </div>
@@ -542,27 +627,29 @@ Iraitz Montalban
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="9" data-categories="bmV3cw==" data-listing-date-sort="1750809600000" data-listing-file-modified-sort="1793005816897" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="1" data-listing-word-count-sort="104">
-<div class="thumbnail"><a href="./posts/welcome/welcome.html" class="no-external">
+<div class="quarto-post image-right" data-index="11" data-categories="bmV3cw==" data-listing-date-sort="1750809600000" data-listing-file-modified-sort="1798103938081" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="1" data-listing-word-count-sort="104">
+<div class="thumbnail"><a href="./posts/welcome/welcome.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/welcome/hi.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/welcome/welcome.html" class="no-external">Welcome</a>
+<a href="./posts/welcome/welcome.html" class="no-external-icon">Welcome</a>
 </h3>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('bmV3cw=='); return false;">news</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/welcome/welcome.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/welcome/welcome.html" class="no-external-icon">
 Hi! My name is Iraitz Montalbán and I love to mess around with technology.
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/welcome/welcome.html" class="no-external">
+<a href="./posts/welcome/welcome.html" class="no-external-icon">
 <div class="listing-date">
 Jun 25, 2025
 </div>
@@ -653,7 +740,8 @@ Iraitz Montalban
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -662,8 +750,69 @@ Iraitz Montalban
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -677,6 +826,7 @@ Iraitz Montalban
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -839,44 +989,54 @@ Iraitz Montalban
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -974,6 +1134,9 @@ Iraitz Montalban
       }
     }
   });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
 

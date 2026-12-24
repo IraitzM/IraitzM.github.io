@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Iraitz Montalban">
+<meta name="dcterms.date" content="2026-10-26">
+
+<title>Orchestrating Multi-Agent Workflows with herdr and Beacon: Architecture Patterns and Meta-Harnesses – Iraitz’s blog</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<!-- Google tag (gtag.js) -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-MXHDHE1HP5"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-MXHDHE1HP5');
+</script>
+
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-PLKHBRCG');</script>
+<!-- End Google Tag Manager -->
+
+
+<link rel="stylesheet" href="../../styles.css">
+<meta property="og:title" content="Orchestrating Multi-Agent Workflows with herdr and Beacon: Architecture Patterns and Meta-Harnesses – Iraitz’s blog">
+<meta property="og:description" content="">
+<meta property="og:image" content="https://IraitzM.github.io/posts/agent-orchestration/orchestra.webp">
+<meta property="og:site_name" content="Iraitz’s blog">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Iraitz’s blog</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/IraitzM"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/iraitzmontalban"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Orchestrating Multi-Agent Workflows with herdr and Beacon: Architecture Patterns and Meta-Harnesses</h1>
+                                <div class="quarto-categories">
+                <div class="quarto-category">orchestration</div>
+                <div class="quarto-category">agents</div>
+                <div class="quarto-category">herdr</div>
+                <div class="quarto-category">beacon</div>
+              </div>
+                  </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Iraitz Montalban </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">October 26, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PLKHBRCG" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+
+
+
+
+<section id="overview" class="level1">
+<h1>Overview</h1>
+<p>At some point in managing multiple AI-assisted development tools, you face the challenge of <strong>orchestrating</strong> them effectively. In this post I’ll share how I use <strong>herdr</strong> to herd and coordinate agents (Claude, Codex, GitHub Copilot, Kiro, Pi, Tau, Opencode, <strong>antigravity cli</strong>) and <strong>beacon</strong> to summarize intersession memory, along with architectural patterns using meta-harnesses like <strong>omni</strong> and approaches like <strong>hermes</strong>.</p>
+<p>The goal is to provide a practical guide you can adapt for your own multi-agent environment.</p>
+<section id="what-is-herdr-and-why-use-it" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-herdr-and-why-use-it">1. What is herdr and why use it?</h2>
+<p><a href="https://herdr.dev/">herdr</a> (short for “herd”) is a lightweight orchestration framework designed to manage collections of autonomous agents or worker processes. Inspired by the idea that herding cats requires structure without stifling independence, <code>herdr</code> provides:</p>
+<ul>
+<li><strong>Agent discovery</strong>: Automatic detection of available agents by name or capability</li>
+<li><strong>Task dispatching</strong>: Intelligent routing of tasks to the most appropriate agent based on expertise, load, and availability</li>
+<li><strong>Session management</strong>: Coordination of long-running agent sessions with persistent state</li>
+<li><strong>Failure handling</strong>: Automatic retry, fallback, and circuit-breaker patterns</li>
+</ul>
+<p>Unlike heavyweight frameworks, <code>herdr</code> is intentionally minimal — it doesn’t impose a specific workflow engine but gives you the plumbing to wire agents together.</p>
+<section id="basic-herdr-usage-pattern" class="level3">
+<h3 class="anchored" data-anchor-id="basic-herdr-usage-pattern">Basic herdr usage pattern</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Initialize a herdr herd</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">herdr</span> init <span class="at">--name</span> my-workflow</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Register agents by name (mapping to actual CLI or API endpoints)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">herdr</span> register <span class="at">--agent</span> claude <span class="at">--endpoint</span> http://claude:8080</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">herdr</span> register <span class="at">--agent</span> codex <span class="at">--path</span> /usr/local/codex</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">herdr</span> register <span class="at">--agent</span> copilot <span class="at">--env</span> GITHUB_COPILOT=true</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">herdr</span> register <span class="at">--agent</span> kiro <span class="at">--port</span> 5001</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">herdr</span> register <span class="at">--agent</span> pi <span class="at">--ws</span> pi://agents/pi</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">herdr</span> register <span class="at">--agent</span> tau <span class="at">--mqtt</span> tau/metrics</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ex">herdr</span> register <span class="at">--agent</span> opencode <span class="at">--socket</span> /tmp/opencode.sock</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="ex">herdr</span> register <span class="at">--agent</span> antigravity <span class="at">--cli</span> /usr/local/bin/antigravity <span class="at">--env</span> ANTIGRAVITY_KEY</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Dispatch a task</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ex">herdr</span> dispatch <span class="at">--task</span> <span class="st">"Refactor auth module for security compliance"</span> <span class="at">--priority</span> high</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="using-beacon-for-intersession-memory-summarization" class="level2">
+<h2 class="anchored" data-anchor-id="using-beacon-for-intersession-memory-summarization">2. Using beacon for intersession memory summarization</h2>
+<p>While herdr handles task routing, <a href="https://beacon.sh/">beacon</a> serves as the memory and summarization layer across agent sessions. In a distributed agent setup, each agent may start, stop, and restart independently. <code>beacon</code> provides:</p>
+<ul>
+<li><strong>Session state persistence</strong>: Captures the last known state of each agent session</li>
+<li><strong>Cross-session summarization</strong>: Generates concise summaries of what agents have accomplished, problems solved, and code produced</li>
+<li><strong>Memory bridging</strong>: Allows a new agent session to pick up where the previous one left off</li>
+<li><strong>Audit trail</strong>: Maintains a searchable log of agent activities</li>
+</ul>
+<section id="basic-beacon-workflow" class="level3">
+<h3 class="anchored" data-anchor-id="basic-beacon-workflow">Basic beacon workflow</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Start beacon to listen for session events</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">beacon</span> start <span class="at">--port</span> 3001</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Each agent reports heartbeats and task completion</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># beacon automatically aggregates these into summaries</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Request a summary of the last N sessions</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="ex">beacon</span> summarize <span class="at">--sessions</span> 5 <span class="at">--format</span> markdown</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Example output:</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co">## Last 5 Agent Sessions Summary</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="ex">1.</span> <span class="pp">**</span>Claude<span class="pp">**</span> <span class="er">(</span><span class="ex">session-42</span><span class="kw">)</span><span class="bu">:</span> Fixed bug in payment flow, added 12 test cases</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="ex">2.</span> <span class="pp">**</span>Codex<span class="pp">**</span> <span class="er">(</span><span class="ex">session-15</span><span class="kw">)</span><span class="bu">:</span> Updated dependencies, resolved 3 vulnerabilities</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="ex">3.</span> <span class="pp">**</span>GitHub Copilot<span class="pp">**</span> <span class="er">(</span><span class="ex">session-8</span><span class="kw">)</span><span class="bu">:</span> Generated docstrings for 15 functions</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="ex">4.</span> <span class="pp">**</span>Kiro<span class="pp">**</span> <span class="er">(</span><span class="ex">session-3</span><span class="kw">)</span><span class="bu">:</span> Designed new API endpoint specification</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="ex">5.</span> <span class="pp">**</span>Pi<span class="pp">**</span> <span class="er">(</span><span class="ex">session-27</span><span class="kw">)</span><span class="bu">:</span> Optimized database queries, reduced latency by 40%</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="architecture-patterns-meta-harnesses-and-meta-orchestration" class="level2">
+<h2 class="anchored" data-anchor-id="architecture-patterns-meta-harnesses-and-meta-orchestration">3. Architecture patterns: meta-harnesses and meta-orchestration</h2>
+<p>When herdr + beacon becomes insufficient (when you need to orchestrate <em>multiple herds</em> or coordinate agents across organizational boundaries) meta-harnesses become useful.</p>
+<section id="the-omni-approach-meta-harness" class="level3">
+<h3 class="anchored" data-anchor-id="the-omni-approach-meta-harness">3.1 The omni approach (meta-harness)</h3>
+<p><a href="https://www.databricks.com/blog/introducing-omnigent-meta-harness-combine-control-and-share-your-agents">Omnigent</a> is a meta-harness that runs above individual agent frameworks (like herdr, temporal, or bespoke agent runners). Rather than replacing agent-level orchestration, <code>omni</code> provides:</p>
+<ul>
+<li><strong>Cross-herd scheduling</strong>: Coordinate multiple herdr instances as a single logical workflow</li>
+<li><strong>Agent federation</strong>: Treat Claude, Codex, Copilot, Kiro, Pi, Tau, and Opencode not as separate silos but as a unified agent pool</li>
+<li><strong>Policy enforcement</strong>: Apply global rules (security, budget, rate limits) across all sub-agents</li>
+<li><strong>Unified observability</strong>: A single dashboard for all agent activity regardless of underlying harness</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># omni/harness.yaml</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">meta</span><span class="kw">:</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">name</span><span class="kw">:</span><span class="at"> multi-agent-dev-pipeline</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">harness</span><span class="kw">:</span><span class="at"> omni</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">sub_harnesses</span><span class="kw">:</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="fu">type</span><span class="kw">:</span><span class="at"> herdr</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">name</span><span class="kw">:</span><span class="at"> frontend-agents</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">agents</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">copilot</span><span class="kw">,</span><span class="at"> opencode</span><span class="kw">]</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="fu">type</span><span class="kw">:</span><span class="at"> herdr</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">name</span><span class="kw">:</span><span class="at"> backend-agents</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">agents</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">claude</span><span class="kw">,</span><span class="at"> codex</span><span class="kw">,</span><span class="at"> kiro</span><span class="kw">]</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="fu">type</span><span class="kw">:</span><span class="at"> herdr</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">name</span><span class="kw">:</span><span class="at"> data-agents</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">agents</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">pi</span><span class="kw">,</span><span class="at"> tau</span><span class="kw">]</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">beacon</span><span class="kw">:</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">enabled</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">endpoint</span><span class="kw">:</span><span class="at"> beacon://local:3001</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">policies</span><span class="kw">:</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">max_parallel</span><span class="kw">:</span><span class="at"> </span><span class="dv">4</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">session_timeout</span><span class="kw">:</span><span class="at"> 30m</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">intersession_memory</span><span class="kw">:</span><span class="at"> required</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>With <code>omni</code>, you can dispatch a complex task like “Build a feature end-to-end” and have it split across sub-herds automatically.</p>
+</section>
+<section id="the-hermes-approach-self-learning-harness-agent" class="level3">
+<h3 class="anchored" data-anchor-id="the-hermes-approach-self-learning-harness-agent">3.2 The hermes approach (self-learning harness agent)</h3>
+<p><a href="https://hermesagent.com/">hermes</a> is not a messaging protocol, it is a <strong>self-learning agent</strong> in the style of <a href="https://github.com/google-research/harness2">Harness2</a>, designed to improve its orchestration strategy over time. Rather than using static rules, <code>hermes</code> observes session outcomes, learns which agent combinations work best for which task types, and adapts dispatch policies accordingly.</p>
+<p>Key characteristics:</p>
+<ul>
+<li><strong>Self-learning dispatch</strong>: Learns from beacon summaries which agent (Claude, Codex, Copilot, etc.) performs best on specific categories of tasks</li>
+<li><strong>Adaptive harnessing</strong>: Similar to Harness2, it builds internal representations of agent capabilities and updates beliefs as intersession memory accumulates</li>
+<li><strong>Feedback loop with beacon</strong>: Consumes beacon summaries as training signals; improves routing decisions without human intervention</li>
+<li><strong>Exploration vs exploitation</strong>: Balances using the best-known agent (exploitation) against trying underused agents (exploration) to discover hidden capabilities</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># hermes self-learning adapter pattern</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> hermes</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Initialize with learned preferences from beacon history</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>hermes.init(</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    harness_type<span class="op">=</span><span class="st">"self-learning"</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    memory_source<span class="op">=</span><span class="st">"beacon://local:3001"</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    agents<span class="op">=</span>[<span class="st">"claude"</span>, <span class="st">"codex"</span>, <span class="st">"copilot"</span>, <span class="st">"kiro"</span>, <span class="st">"pi"</span>, <span class="st">"tau"</span>, <span class="st">"opencode"</span>, <span class="st">"antigravity"</span>, <span class="st">"raven"</span>]</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Hermes selects agent based on learned patterns + exploration rate</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>agent <span class="op">=</span> hermes.select_agent(</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    task_description<span class="op">=</span><span class="st">"Optimize database queries"</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    exploration_rate<span class="op">=</span><span class="fl">0.15</span>   <span class="co"># 15% chance of trying non-optimal agent for learning</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>hermes</code> approach excels when:</p>
+<ul>
+<li>You run long-lived agent fleets and want routing to improve over time</li>
+<li>You have heterogeneous agents with overlapping capabilities (e.g., Claude and Codex both do code review)</li>
+<li>You want beacon intersession memory to feed directly back into orchestration decisions</li>
+<li>You prefer adaptive harnessing over static meta-harness rules</li>
+</ul>
+</section>
+<section id="hybrid-herdr-omni-beacon" class="level3">
+<h3 class="anchored" data-anchor-id="hybrid-herdr-omni-beacon">3.3 Hybrid: herdr + omni + beacon</h3>
+<p>The most robust architecture I’ve used combines these layers:</p>
+<pre><code>┌─────────────────┐
+│  User / CLI     │
+└────────┬────────┘
+         ▼
+┌─────────────────┐
+│     omni        │  &lt;-- Meta-harness: routes to sub-herds
+│  (policy,       │
+│   scheduling)   │
+└────────┬────────┘
+         ▼
+┌────────────────────┐
+│   herdr instances  │  &lt;-- Per-domain agent pools
+│  (frontend, backend│
+│     data)          │
+└────────┬───────────┘
+         ▼
+┌──────────────────┐
+│      Agents      │  &lt;-- Claude, Codex, Copilot, Kiro, Pi, Tau, Opencode
+│ (direct workers) │
+└────────┬─────────┘
+         ▼
+┌──────────────────┐
+│    beacon        │  &lt;-- Memory / summarization
+│  (inter-session  │     (persisted across restarts)
+│   audit)         │
+└──────────────────┘</code></pre>
+</section>
+</section>
+<section id="mapping-my-agent-ecosystem-to-this-architecture" class="level2">
+<h2 class="anchored" data-anchor-id="mapping-my-agent-ecosystem-to-this-architecture">4. Mapping my agent ecosystem to this architecture</h2>
+<p>Here’s how I actually map each agent:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Agent</th>
+<th>Role</th>
+<th>Harness</th>
+<th>Beacon summary</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Claude</strong></td>
+<td>Code review &amp; architecture</td>
+<td>herdr (backend)</td>
+<td>Session task results</td>
+<td>Long-context summaries for design decisions</td>
+</tr>
+<tr class="even">
+<td><strong>Codex</strong></td>
+<td>Implementation / refactoring</td>
+<td>herdr (backend)</td>
+<td>File-level diffs</td>
+<td>Best for structured changes</td>
+</tr>
+<tr class="odd">
+<td><strong>GitHub Copilot</strong></td>
+<td>Inline suggestions</td>
+<td>herdr (frontend)</td>
+<td>Usage frequency data</td>
+<td>Works best in IDE integration</td>
+</tr>
+<tr class="even">
+<td><strong>Kiro</strong></td>
+<td>Design specs / API docs</td>
+<td>herdr (backend)</td>
+<td>Specification versions</td>
+<td>Used for cross-team contracts</td>
+</tr>
+<tr class="odd">
+<td><strong>Pi</strong></td>
+<td>Optimization / profiling</td>
+<td>herdr (data)</td>
+<td>Performance metrics</td>
+<td>Often runs longest sessions</td>
+</tr>
+<tr class="even">
+<td><strong>Tau</strong></td>
+<td>Metrics / observability</td>
+<td>herdr (data)</td>
+<td>Metric summaries</td>
+<td>Usually short, frequent tasks</td>
+</tr>
+<tr class="odd">
+<td><strong>Opencode</strong></td>
+<td>Open-source contribution</td>
+<td>herdr (frontend)</td>
+<td>PR descriptions</td>
+<td>External-facing tasks</td>
+</tr>
+<tr class="even">
+<td><strong>Antigravity CLI</strong></td>
+<td>Usage / cost tracking</td>
+<td>herdr (usage)</td>
+<td>Usage metrics per agent</td>
+<td>Tracks API usage, cost, rate limits</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="usage-management-and-the-broader-orchestration-landscape" class="level2">
+<h2 class="anchored" data-anchor-id="usage-management-and-the-broader-orchestration-landscape">5. Usage management and the broader orchestration landscape</h2>
+<p>Beyond agent routing and memory, running multiple AI agents creates a <strong>usage-management</strong> problem: tracking costs, enforcing rate limits, and observing which agents deliver value. This is where additional tools become valuable.</p>
+<section id="antigravity-cli" class="level3">
+<h3 class="anchored" data-anchor-id="antigravity-cli">5.1 Antigravity CLI</h3>
+<p><strong>Antigravity CLI</strong> fits naturally into the <code>herdr</code> + <code>omni</code> architecture. It acts as a usage-management layer:</p>
+<ul>
+<li><strong>Per-agent cost tracking</strong>: Measures tokens, API calls, and compute time per agent session</li>
+<li><strong>Rate-limit enforcement</strong>: Prevents a single agent (e.g., Claude with long context) from consuming the entire budget</li>
+<li><strong>Usage summaries via beacon</strong>: Produces structured reports that beacon can incorporate into intersession summaries (<code>Usage this week: Claude 45%, Codex 20%, ...</code>)</li>
+<li><strong>Policy integration with omni</strong>: Allows meta-harness policies like <code>max_tokens_per_session</code> or <code>budget_cap_per_agent</code></li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Example antigravity integration</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">antigravity</span> register <span class="at">--agent</span> claude <span class="at">--budget</span> 200</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">antigravity</span> monitor <span class="at">--herdr</span> my-workflow <span class="at">--output</span> beacon</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="other-projects-in-the-agent-orchestration-and-usage-space" class="level3">
+<h3 class="anchored" data-anchor-id="other-projects-in-the-agent-orchestration-and-usage-space">5.2 Other projects in the agent-orchestration and usage space</h3>
+<p>If you are building out this architecture further, consider these categories:</p>
+<p><strong>Usage and cost governance</strong> - <strong>Antigravity CLI</strong> (usage management, rate limits, per-agent budgets) - Agent-level cost dashboards that aggregate beacon memory into financial reporting</p>
+<p><strong>Self-learning and adaptive harnesses</strong> - <strong>Hermes</strong> (self-learning harness, Harness2-style adaptive dispatch) - <strong>Raven</strong> (also in the hermes category) a self-learning harness agent with adaptive dispatch, similar harness-style behavior - Reinforcement-learning dispatchers that use session outcomes to improve routing</p>
+<p><strong>Meta-harnesses and federation</strong> - <strong>Omni</strong> (meta-harness, cross-herd scheduling, policy enforcement) - Federation patterns for multi-team agent pools (each team runs its own herdr instance, omni coordinates)</p>
+<p><strong>Intersession memory and audit</strong> - <strong>Beacon</strong> (memory summarization, cross-session bridging) - Persistent audit logs that outlive agent containers (for compliance and debugging)</p>
+<p><strong>Alternative agent runners and tools</strong> - The agent ecosystem is expanding rapidly: Claude, Codex, GitHub Copilot, Kiro, Pi, Tau, Opencode, and new CLI-based agents like antigravity all compete and complement each other. The architecture above is designed to be agent-agnostic — register new agents in <code>herdr</code> without changing the orchestration layer.</p>
+</section>
+</section>
+<section id="practical-recommendations" class="level2">
+<h2 class="anchored" data-anchor-id="practical-recommendations">6. Practical recommendations</h2>
+<p><strong>Start small</strong>. Don’t deploy <code>omni</code> and <code>hermes</code> on day one. Begin with <code>herdr</code> + <code>beacon</code> managing 2-3 agents. Once you understand the session patterns, add <code>omni</code> if you need to coordinate more than one herdr pool.</p>
+<p><strong>Use beacon early</strong>. The intersession memory summary is invaluable when an agent session crashes or when you switch contexts. A simple <code>beacon summarize --last 3</code> before starting work will save hours of context rebuilding.</p>
+<p><strong>Consider <code>hermes</code> (self-learning harness)</strong> when agents live in a long-running fleet and you want routing policies to improve over time. The adaptive dispatch from beacon history makes it different from static harness rules. If everything runs locally with fixed roles, <code>herdr</code>’s direct dispatch is simpler.</p>
+<p><strong>Policy enforcement belongs at the meta-layer</strong>. Rate limits, cost controls, and security rules should be set in <code>omni</code> (or equivalent meta-harness) rather than inside each agent, this avoids repetition and drift.</p>
+</section>
+</section>
+<section id="conclusion" class="level1">
+<h1>Conclusion</h1>
+<p>Using <code>herdr</code> to coordinate Claude, Codex, Copilot, Kiro, Pi, Tau, Opencode, and antigravity cli (combined with <code>beacon</code> for intersession memory) gives a practical multi-agent workflow. When that needs to scale across domains or networks, meta-harnesses like <code>omni</code>, self-learning harness agents like <code>hermes</code> (Harness2-style), and usage-management layers provide the next level of structure.</p>
+<p>The important thing is to match the architecture to your actual problem: <strong>start simple (herdr + beacon), grow when needed (omni), and distribute when required (hermes)</strong>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/IraitzM\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
