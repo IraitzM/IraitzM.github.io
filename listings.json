@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/lean-nonlocality/index.html",
       "/posts/nixos/index.html",
       "/posts/agent-orchestration/index.html",
       "/posts/packaging/index.html",

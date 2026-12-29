@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Iraitz Montalban">
+<meta name="dcterms.date" content="2026-12-29">
+<meta name="description" content="Can two players win every round of the CHSH game? Go from running a Boolean function to proving why every local strategy loses at least once.">
+
+<title>First steps in Lean, with Bell correlations – Iraitz’s blog</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<!-- Google tag (gtag.js) -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-MXHDHE1HP5"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-MXHDHE1HP5');
+</script>
+
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-PLKHBRCG');</script>
+<!-- End Google Tag Manager -->
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+<meta property="og:title" content="First steps in Lean, with Bell correlations – Iraitz’s blog">
+<meta property="og:description" content="Can two players win every round of the CHSH game? Go from running a Boolean function to proving why every local strategy loses at least once.">
+<meta property="og:image" content="https://IraitzM.github.io/posts/lean-nonlocality/bell.png">
+<meta property="og:site_name" content="Iraitz’s blog">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Iraitz’s blog</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/IraitzM"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://linkedin.com/in/iraitzmontalban"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">First steps in Lean, with Bell correlations</h1>
+                  <div>
+        <div class="description">
+          Can two players win every round of the CHSH game? Go from running a Boolean function to proving why every local strategy loses at least once.
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">lean</div>
+                <div class="quarto-category">quantum computing</div>
+                <div class="quarto-category">formal verification</div>
+              </div>
+                  </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Iraitz Montalban </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 29, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PLKHBRCG" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+
+
+
+
+<p>Over the holidays I spent some time learning Lean. When I simulate a quantum circuit in Python, I usually have a particular circuit to test. What I wanted to try in Lean was a question about <em>every possible strategy</em> in a small game.</p>
+<p>Imagine Alice and Bob agree in advance to answer every question with zero. In the game we’re about to play, that wins three out of four rounds. <strong>Can they fix the fourth round without spoiling one of the first three?</strong></p>
+<p>We’ll run their strategy, prove that it wins three rounds, then see exactly where a perfect strategy would need information the players don’t have. You only need to be comfortable with functions and Boolean values. I’ll introduce the physics as we go.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Follow along
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Open the <a href="https://live.lean-lang.org/">Lean playground</a> and paste the Lean blocks into the same file in order. You can also <a href="lean_nonlocality.lean" download="lean_nonlocality.lean">download the complete Lean file</a> and run <code>lean lean_nonlocality.lean</code> locally. I checked the examples with Lean 4.37.1. They need no imports.</p>
+<p>In the editor, put your cursor on a line inside a proof to see what you still have to prove. Lean puts a <code>⊢</code> just before that goal.</p>
+</div>
+</div>
+<section id="play-four-rounds" class="level2">
+<h2 class="anchored" data-anchor-id="play-four-rounds">1. Play four rounds</h2>
+<p>In the <a href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/chsh-game">CHSH game</a>, a referee gives Alice a bit <span class="math inline">\(x\)</span> and Bob a bit <span class="math inline">\(y\)</span>. They can agree on a plan beforehand. Once the referee hands out the bits, each player sees only their own bit and they can’t communicate.</p>
+<p>Alice answers <span class="math inline">\(a\)</span> and Bob answers <span class="math inline">\(b\)</span>. They win if their answers <strong>agree</strong>, except when both inputs are 1. Then their answers must <strong>differ</strong>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Alice sees <span class="math inline">\(x\)</span></th>
+<th style="text-align: center;">Bob sees <span class="math inline">\(y\)</span></th>
+<th style="text-align: left;">To win</th>
+<th style="text-align: center;">Both answer 0</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: left;">Agree</td>
+<td style="text-align: center;">Win</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">Agree</td>
+<td style="text-align: center;">Win</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: left;">Agree</td>
+<td style="text-align: center;">Win</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">Differ</td>
+<td style="text-align: center;">Lose</td>
+</tr>
+</tbody>
+</table>
+<p>Let’s write the strategy in Lean. We’ll use <code>false</code> for 0 and <code>true</code> for 1.</p>
+<!-- Pandoc uses the Haskell grammar for highlighting. Keep .lean first for the site's code styles. -->
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode lean haskell code-with-copy"><code class="sourceCode haskell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>def alwaysFalse (_ <span class="op">:</span> <span class="dt">Bool</span>) <span class="op">:</span> <span class="dt">Bool</span> <span class="op">:=</span> false</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#check alwaysFalse    -- alwaysFalse : Bool → Bool</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#eval alwaysFalse true    -- false</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>def</code> gives a name to a definition. The parentheses describe the input, and the <code>_</code> means we won’t use it. The second <code>Bool</code> is the output type. Everything after <code>:=</code> is the body of the function.</p>
+<p><code>#check</code> asks for the type. The arrow in <code>Bool → Bool</code> says the function takes a Boolean and returns a Boolean. <code>#eval</code> runs it. In Python you’d write <code>alwaysFalse(True)</code>. In Lean you put a space between the function and its argument.</p>
+<section id="write-the-referees-rule" class="level3">
+<h3 class="anchored" data-anchor-id="write-the-referees-rule">Write the referee’s rule</h3>
+<p>On bits, XOR tells us whether two answers differ. In Lean we can write that as <code>a != b</code>. The expression <code>x &amp;&amp; y</code> tells us whether both inputs are 1. A win means these two Boolean results are equal.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode lean haskell code-with-copy"><code class="sourceCode haskell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>abbrev wins (alice bob <span class="op">:</span> <span class="dt">Bool</span> → <span class="dt">Bool</span>) (x y <span class="op">:</span> <span class="dt">Bool</span>) <span class="op">:</span> <span class="dt">Prop</span> <span class="op">:=</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  (alice x <span class="op">!=</span> bob y) <span class="ot">=</span> (x <span class="op">&amp;&amp;</span> y)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#check wins alwaysFalse alwaysFalse false false</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Read <code>(alice bob : Bool → Bool)</code> as two functions of the same type. The referee calls <code>alice x</code> and <code>bob y</code>. This is where <strong>locality</strong> enters the model. Alice must give the same answer whenever she sees the same <span class="math inline">\(x\)</span>, even if Bob’s input changes. The same goes for Bob.</p>
+<p>The type printed by <code>#check</code> ends in <code>Prop</code>. That’s new. Each side of the <code>=</code> computes a <code>Bool</code>, while the whole equality is a <strong>proposition</strong>, a statement we can try to prove. We used <code>abbrev</code> to give that statement a name Lean can readily unfold.</p>
+<p>For an equality between two bits, Lean can decide whether it holds. <code>decide</code> gives us the result as a <code>Bool</code>, so we can run the four rows in order.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode lean haskell code-with-copy"><code class="sourceCode haskell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#eval (decide (wins alwaysFalse alwaysFalse false false),</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>       decide (wins alwaysFalse alwaysFalse false true),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>       decide (wins alwaysFalse alwaysFalse true false),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>       decide (wins alwaysFalse alwaysFalse true true))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">-- (true, true, true, false)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Your turn.</strong> Keep Alice’s strategy and let Bob return his input. Predict which row they lose. Then replace the second <code>alwaysFalse</code> on each line above with <code>(fun y =&gt; y)</code>, Lean’s way of writing an anonymous function.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Check your prediction
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>You should get <code>(true, false, true, true)</code>. Bob now answers 1 whenever he sees 1. That fixes the last row, but it changes his answer in the second row too. He can’t tell those two rounds apart.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="turn-a-result-into-a-proof" class="level2">
+<h2 class="anchored" data-anchor-id="turn-a-result-into-a-proof">2. Turn a result into a proof</h2>
+<p>Let’s take the first row and give its proof a name.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode lean haskell code-with-copy"><code class="sourceCode haskell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>theorem firstWin <span class="op">:</span> wins alwaysFalse alwaysFalse false false <span class="op">:=</span> by</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  rfl</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#check firstWin</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The statement after the colon is the type Lean expects the proof to have. <code>by</code> starts a sequence of instructions called <em>tactics</em> that build the proof. Here we only need one.</p>
+<p>To see why <code>rfl</code> works, do the computation by hand. Both players answer <code>false</code>, so the goal reduces to</p>
+<pre class="text"><code>⊢ (false != false) = (false &amp;&amp; false)</code></pre>
+<p>Both sides reduce again, leaving <code>false = false</code>. The tactic <code>rfl</code> proves an equality when the two sides are the same after reduction. Now <code>#check firstWin</code> prints <code>firstWin : wins alwaysFalse alwaysFalse false false</code>. We can use that proof by name.</p>
+<p><strong>Try breaking it.</strong> Change just the last two arguments of <code>wins</code> in <code>firstWin</code> to <code>true true</code>. The answers still agree, but this time the goal reduces to <code>false = true</code>. Lean rejects <code>rfl</code>. Undo the edit before continuing.</p>
+<section id="combine-three-proofs" class="level3">
+<h3 class="anchored" data-anchor-id="combine-three-proofs">Combine three proofs</h3>
+<p>The symbol <code>∧</code> means logical “and”. A proof of <code>p ∧ q</code> contains a proof of <code>p</code> and a proof of <code>q</code>. Lean lets us package the proofs in angle brackets.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode lean haskell code-with-copy"><code class="sourceCode haskell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>theorem threeWins <span class="op">:</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    wins alwaysFalse alwaysFalse false false ∧</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    wins alwaysFalse alwaysFalse false true ∧</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    wins alwaysFalse alwaysFalse true false <span class="op">:=</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  ⟨firstWin, rfl, rfl⟩</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Read the entries in order. We already have <code>firstWin</code>. Lean checks each remaining <code>rfl</code> against its own row. This time we supplied the proof directly after <code>:=</code>. Whether we write it directly or use tactics, Lean’s kernel checks that the proof has the claimed type.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>A proof you can read as a program
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>What would a function that swaps two proofs look like? Here’s a small variation on an example from <a href="https://lean-lang.org/theorem_proving_in_lean4/Introduction/"><em>Theorem Proving in Lean 4</em></a>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode lean haskell code-with-copy"><code class="sourceCode haskell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>theorem and_commutative (p q <span class="op">:</span> <span class="dt">Prop</span>) <span class="op">:</span> p ∧ q → q ∧ p <span class="op">:=</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  fun h <span class="ot">=&gt;</span> ⟨h<span class="op">.</span>right, h<span class="op">.</span>left⟩</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The arrow now connects two propositions. Read it as “if <code>p ∧ q</code>, then <code>q ∧ p</code>”. The function takes evidence <code>h</code> for the first conjunction, extracts its two parts and returns them in reverse order. This connection between implication and function types is an instance of the Curry–Howard correspondence.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="give-one-function-both-inputs" class="level2">
+<h2 class="anchored" data-anchor-id="give-one-function-both-inputs">3. Give one function both inputs</h2>
+<p>Before trying to prove that a perfect local strategy is impossible, I wanted to check that the winning rule itself was easy to satisfy. Suppose one function sees both inputs and produces both answers.</p>
+<p>Let the first answer be a bit <code>s</code>. For the second answer, keep <code>s</code> if the players need to agree and flip it if they need to differ. XOR does exactly that.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode lean haskell code-with-copy"><code class="sourceCode haskell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>def prBox (s x y <span class="op">:</span> <span class="dt">Bool</span>) <span class="op">:</span> <span class="dt">Bool</span> × <span class="dt">Bool</span> <span class="op">:=</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  (s, s <span class="op">!=</span> (x <span class="op">&amp;&amp;</span> y))</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#eval prBox false true true    -- (false, true)</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#eval prBox true true true     -- (true, false)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>Bool × Bool</code> is a pair. We can read the first answer with <code>.1</code> and the second with <code>.2</code>. Both examples win the last row. How do we prove that the box wins for <em>every</em> choice of <code>s</code>, <code>x</code> and <code>y</code>?</p>
+<section id="prove-a-smaller-fact-first" class="level3">
+<h3 class="anchored" data-anchor-id="prove-a-smaller-fact-first">Prove a smaller fact first</h3>
+<p>Call the target bit <code>t</code>. The referee takes the XOR of our answers, so we need <code>s != (s != t)</code> to give us back <code>t</code>. When <code>s</code> is 0, we leave <code>t</code> alone twice. When <code>s</code> is 1, we flip it twice.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode lean haskell code-with-copy"><code class="sourceCode haskell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>theorem cancelBit (s t <span class="op">:</span> <span class="dt">Bool</span>) <span class="op">:</span> (s <span class="op">!=</span> (s <span class="op">!=</span> t)) <span class="ot">=</span> t <span class="op">:=</span> by</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  cases s</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  · cases t <span class="op">&lt;</span>;<span class="op">&gt;</span> rfl</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  · cases t <span class="op">&lt;</span>;<span class="op">&gt;</span> rfl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>cases s</code> splits the goal in two, one for <code>false</code> and one for <code>true</code>. Each bullet <code>·</code> starts work on one goal. Inside each bullet, <code>cases t</code> splits again. The operator <code>&lt;;&gt;</code> runs <code>rfl</code> on <strong>each</strong> resulting goal.</p>
+<p>We now have four concrete equalities, just like the one in <code>firstWin</code>. This time the four cases exhaust every possible value of the two arguments.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode lean haskell code-with-copy"><code class="sourceCode haskell"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>theorem prBox_wins (s x y <span class="op">:</span> <span class="dt">Bool</span>) <span class="op">:</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    ((prBox s x y)<span class="op">.</span><span class="dv">1</span> <span class="op">!=</span> (prBox s x y)<span class="op">.</span><span class="dv">2</span>) <span class="ot">=</span> (x <span class="op">&amp;&amp;</span> y) <span class="op">:=</span> by</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  exact cancelBit s (x <span class="op">&amp;&amp;</span> y)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>exact</code> supplies a proof that fits the current goal. Lean unfolds <code>prBox</code> and reads the two components. What remains is precisely <code>cancelBit</code> with <code>x &amp;&amp; y</code> in place of <code>t</code>.</p>
+<p><strong>Where did we use the extra information?</strong> Fix <code>s</code> at 0 and Bob’s input at 1. As Alice’s input changes from 0 to 1, Bob’s answer changes from 0 to 1 too. No single function <code>bob y</code> can do that.</p>
+<p>If we sample <code>s</code> uniformly and independently of the inputs on each round, the resulting pairs have the correlations of a <a href="https://www.nature.com/articles/s41598-024-59492-8">Popescu–Rohrlich (PR) box</a>. Each player individually sees a fair bit, even though together they always win. This hypothetical device exceeds what’s possible in quantum mechanics. Our Lean theorem checks the winning equation for each <code>s</code>. The observation about probabilities is a separate argument.</p>
+</section>
+</section>
+<section id="prove-that-every-local-strategy-loses-a-round" class="level2">
+<h2 class="anchored" data-anchor-id="prove-that-every-local-strategy-loses-a-round">4. Prove that every local strategy loses a round</h2>
+<p>Let’s go back to two separate functions. We could list all 16 strategies. Each player has two answers to choose in advance, one for each possible input, giving four bits between them. But the table suggests a shorter proof.</p>
+<p>Suppose they win the first three rounds. Start with Alice’s answer when she sees 1. Which other answers have to match it?</p>
+<ul>
+<li>Row 10 forces Alice’s answer at 1 to equal Bob’s answer at 0.</li>
+<li>Row 00 forces Bob’s answer at 0 to equal Alice’s answer at 0.</li>
+<li>Row 01 forces Alice’s answer at 0 to equal Bob’s answer at 1.</li>
+</ul>
+<p>Read that chain from start to finish.</p>
+<p><span class="math display">\[
+a(1) = b(0) = a(0) = b(1)
+\]</span></p>
+<p>Row 11 needs the two ends of the chain to <strong>differ</strong>. There’s our contradiction. Each link works because a local player reuses the same answer across two rows.</p>
+<section id="follow-the-goal-through-the-proof" class="level3">
+<h3 class="anchored" data-anchor-id="follow-the-goal-through-the-proof">Follow the goal through the proof</h3>
+<p>In Lean, <code>¬ P</code> means <code>P → False</code>. To prove it, we can assume <code>P</code> and derive a contradiction. Here <code>P</code> is the claim that the players win all four rounds.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode lean haskell code-with-copy"><code class="sourceCode haskell"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>theorem no_local_deterministic_strategy_wins_all</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    (alice bob <span class="op">:</span> <span class="dt">Bool</span> → <span class="dt">Bool</span>) <span class="op">:</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    ¬ (wins alice bob false false ∧</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>       wins alice bob false true ∧</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>       wins alice bob true false ∧</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>       wins alice bob true true) <span class="op">:=</span> by</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  intro h</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  obtain ⟨h00, h01, h10, h11⟩ <span class="op">:=</span> h</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  simp [wins] at h00 h01 h10 h11</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  apply h11</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  rw [h10, ← h00, h01]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Put the cursor just after <code>intro h</code>. Lean has given the assumed proof of all four wins the name <code>h</code>. The goal is now <code>False</code>.</p>
+<p>Next, <code>obtain</code> unpacks the four proofs, reversing the packaging we used in <code>threeWins</code>. The tactic <code>simp [wins]</code> unfolds the rule and simplifies the Boolean expressions in those four hypotheses. This is the part of the proof state I find most useful to look at.</p>
+<pre class="text"><code>h00 : alice false = bob false
+h01 : alice false = bob true
+h10 : alice true = bob false
+h11 : ¬alice true = bob true
+⊢ False</code></pre>
+<p>The last hypothesis rules out equality. Since <code>h11</code> takes a proof of equality and returns a contradiction, <code>apply h11</code> leaves us with just the equality to prove.</p>
+<pre class="text"><code>⊢ alice true = bob true</code></pre>
+<p>Finally, <code>rw</code> rewrites the goal using the three equalities in our chain.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rewrite</th>
+<th style="text-align: left;">What the equality becomes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>h10</code></td>
+<td style="text-align: left;"><code>bob false = bob true</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>← h00</code></td>
+<td style="text-align: left;"><code>alice false = bob true</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>h01</code></td>
+<td style="text-align: left;"><code>bob true = bob true</code></td>
+</tr>
+</tbody>
+</table>
+<p>The arrow tells Lean to use <code>h00</code> backwards. After the last rewrite, the two sides match and <code>rw</code> finishes the proof.</p>
+<p><strong>Try it in the editor.</strong> Replace the final line with three lines, <code>rw [h10]</code>, <code>rw [← h00]</code> and <code>rw [h01]</code>. Step through them. What happens if you remove the arrow? Look for the left side of <code>h00</code> in the goal just before that rewrite.</p>
+</section>
+<section id="what-have-we-proved-about-the-game" class="level3">
+<h3 class="anchored" data-anchor-id="what-have-we-proved-about-the-game">What have we proved about the game?</h3>
+<p><code>threeWins</code> gives a strategy that wins three rows. The last theorem rules out four for any pair of local deterministic functions. Together they answer the opening question.</p>
+<p>If the referee chooses the four rows uniformly, the best classical winning probability is therefore <span class="math inline">\(3/4\)</span>. Even if the players share a random seed independent of the inputs, fixing the seed gives one deterministic strategy. Averaging strategies that each win at most <span class="math inline">\(3/4\)</span> of the time can’t improve the bound.</p>
+<p>That averaging step is on paper. The Lean proof covers the deterministic part. <a href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/chsh-game">Players who share an entangled pair of qubits</a> can win about <span class="math inline">\(85.4\%\)</span> of the time with suitable measurements. So what makes an entangled pair different from two independently prepared qubits?</p>
+</section>
+</section>
+<section id="a-harder-example-with-bell-amplitudes" class="level2">
+<h2 class="anchored" data-anchor-id="a-harder-example-with-bell-amplitudes">5. A harder example with Bell amplitudes</h2>
+<p>For our last proof we’ll reuse the same pattern of assuming four equations and finding a contradiction. The new challenge is that the unknowns are numbers with infinitely many possible values. Splitting into cases on every value is out of the question.</p>
+<p>A single qubit has two amplitudes, one for each basis state. If two qubits are prepared separately in pure states with amplitudes <span class="math inline">\((u_0,u_1)\)</span> and <span class="math inline">\((v_0,v_1)\)</span>, the amplitudes of the pair are the four products</p>
+<p><span class="math display">\[
+(u_0v_0,\ u_0v_1,\ u_1v_0,\ u_1v_1)
+\]</span></p>
+<p>in the order <span class="math inline">\(00, 01, 10, 11\)</span>. For a pure state, being entangled means we can’t find two pairs of amplitudes that give those products.</p>
+<section id="start-with-a-product-we-can-build" class="level3">
+<h3 class="anchored" data-anchor-id="start-with-a-product-we-can-build">Start with a product we can build</h3>
+<p>Take <span class="math inline">\((1,0,0,0)\)</span>. Choosing <span class="math inline">\((1,0)\)</span> for each qubit works. Let’s tell Lean that such a choice exists. We’ll use <code>Rat</code>, Lean’s type for rational numbers.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode lean haskell code-with-copy"><code class="sourceCode haskell"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>example <span class="op">:</span> ∃ u0 u1 v0 v1 <span class="op">:</span> <span class="dt">Rat</span>,</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    u0 <span class="op">*</span> v0 <span class="ot">=</span> <span class="dv">1</span> ∧ u0 <span class="op">*</span> v1 <span class="ot">=</span> <span class="dv">0</span> ∧ u1 <span class="op">*</span> v0 <span class="ot">=</span> <span class="dv">0</span> ∧ u1 <span class="op">*</span> v1 <span class="ot">=</span> <span class="dv">0</span> <span class="op">:=</span> by</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  exact ⟨<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, by simp⟩</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>example</code> asks Lean to check a proof without giving it a name. The symbol <code>∃</code> means “there exists”. The first four entries in the brackets supply actual values, called <em>witnesses</em>. The final <code>by simp</code> verifies the four equations after substituting them.</p>
+</section>
+<section id="change-one-corner" class="level3">
+<h3 class="anchored" data-anchor-id="change-one-corner">Change one corner</h3>
+<p>The Bell state <span class="math inline">\((|00\rangle + |11\rangle)/\sqrt{2}\)</span> has two equal nonzero amplitudes. We can multiply all four amplitudes by <span class="math inline">\(\sqrt{2}\)</span> and work with <span class="math inline">\((1,0,0,1)\)</span>. Any nonzero overall factor can be absorbed into one of the two amplitude pairs and divided back out.</p>
+<p>Only the last entry changed. <strong>Can you see why the second entry can no longer be zero?</strong></p>
+<p>The first product <span class="math inline">\(u_0v_0=1\)</span> forces <span class="math inline">\(u_0\)</span> to be nonzero. The last product <span class="math inline">\(u_1v_1=1\)</span> forces <span class="math inline">\(v_1\)</span> to be nonzero. Their product <span class="math inline">\(u_0v_1\)</span> should then be nonzero, but the second entry says it’s zero.</p>
+<p>To make that step in Lean, we need one fact about rational numbers. Let’s ask for its type.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode lean haskell code-with-copy"><code class="sourceCode haskell"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#check Rat.mul_eq_zero</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- Rat.mul_eq_zero {a b : Rat} : a * b = 0 ↔ a = 0 ∨ b = 0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Read <code>↔︎</code> as “if and only if” and <code>∨</code> as “or”. We want the forward direction, called <code>.mp</code>. Given a zero product, it tells us that at least one of the factors is zero.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode lean haskell code-with-copy"><code class="sourceCode haskell"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>theorem bell_amplitudes_not_product <span class="op">:</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    ¬ ∃ u0 u1 v0 v1 <span class="op">:</span> <span class="dt">Rat</span>,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>      u0 <span class="op">*</span> v0 <span class="ot">=</span> <span class="dv">1</span> ∧ u0 <span class="op">*</span> v1 <span class="ot">=</span> <span class="dv">0</span> ∧ u1 <span class="op">*</span> v0 <span class="ot">=</span> <span class="dv">0</span> ∧ u1 <span class="op">*</span> v1 <span class="ot">=</span> <span class="dv">1</span> <span class="op">:=</span> by</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  intro h</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  obtain ⟨u0, u1, v0, v1, h00, h01, _h10, h11⟩ <span class="op">:=</span> h</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  have hu0 <span class="op">:</span> u0 ≠ <span class="dv">0</span> <span class="op">:=</span> by</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    intro hz</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    rw [hz] at h00</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    simp at h00</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>  have eitherZero <span class="op">:</span> u0 <span class="ot">=</span> <span class="dv">0</span> ∨ v1 <span class="ot">=</span> <span class="dv">0</span> <span class="op">:=</span> Rat.mul_eq_zero<span class="op">.</span>mp h01</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>  have hv1 <span class="op">:</span> v1 <span class="ot">=</span> <span class="dv">0</span> <span class="op">:=</span> eitherZero<span class="op">.</span>resolve_left hu0</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>  rw [hv1] at h11</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>  simp at h11</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The first two lines should look familiar. This time <code>obtain</code> gives us both the proposed values and the equations they’re supposed to satisfy.</p>
+<ul>
+<li><code>have</code> introduces a local fact. To prove <code>hu0</code>, we assume <code>u0 = 0</code> and rewrite <strong>inside</strong> <code>h00</code>. That would make <span class="math inline">\(0 \cdot v_0 = 1\)</span>, which <code>simp</code> rules out.</li>
+<li><code>eitherZero</code> gives us two possibilities. The method <code>resolve_left</code> uses <code>hu0</code> to rule out the left one, leaving <code>v1 = 0</code>.</li>
+<li>Substituting that into <code>h11</code> makes <span class="math inline">\(u_1 \cdot 0 = 1\)</span>. The last <code>simp</code> closes the goal.</li>
+</ul>
+<p><strong>One last exercise.</strong> The underscore in <code>_h10</code> marks a fact we didn’t use. Could you prove the same result using that equation and ignoring <code>h01</code> instead?</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Hint
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Start from <code>h11</code> to prove <code>u1 ≠ 0</code>. Now <code>Rat.mul_eq_zero.mp h10</code> forces <code>v0 = 0</code> once you eliminate the left possibility. Rewrite in <code>h00</code> to finish. Rename <code>_h10</code> to <code>h10</code> and <code>h01</code> to <code>_h01</code> when you try it.</p>
+</div>
+</div>
+</div>
+<p>The precise scope matters here. Lean checked factorisation over the rationals. Physical qubits use complex amplitudes, and the same zero-product argument works over the complex numbers. A formal proof of the quantum winning probability would also need a model of states, measurements and probabilities.</p>
+<p>What I found useful about these examples was seeing the assumptions in the code. In the game, look at the arguments in <code>alice x</code> and <code>bob y</code>. In the Bell example, look at <code>: Rat</code>. Before trying to finish a proof, it’s worth asking what those choices let you claim.</p>
+</section>
+</section>
+<section id="resources" class="level2">
+<h2 class="anchored" data-anchor-id="resources">Resources</h2>
+<ul>
+<li><a href="https://live.lean-lang.org/">Lean playground</a> and <a href="https://lean-lang.org/install/">local installation instructions</a> for running the examples.</li>
+<li><a href="https://lean-lang.org/theorem_proving_in_lean4/Tactics/"><em>Theorem Proving in Lean 4</em>, chapter on tactics</a> for more practice reading and changing goals.</li>
+<li><a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> for the programming side of Lean.</li>
+<li><a href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/chsh-game">IBM Quantum’s CHSH lesson</a> for the quantum strategy and its winning probability.</li>
+<li><a href="https://leanprover-community.github.io/">Mathlib</a> for formalising mathematics with complex numbers, linear algebra and probability.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/IraitzM\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
