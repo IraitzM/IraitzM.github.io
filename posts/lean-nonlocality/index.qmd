@@ -1,0 +1,335 @@
+---
+title: "First steps in Lean, with Bell correlations"
+author: "Iraitz Montalban"
+date: 12-29-2026
+categories: [lean, quantum computing, formal verification]
+image: "bell.png"
+description: "Can two players win every round of the CHSH game? Go from running a Boolean function to proving why every local strategy loses at least once."
+---
+
+Over the holidays I spent some time learning Lean. When I simulate a quantum circuit in Python, I usually have a particular circuit to test. What I wanted to try in Lean was a question about *every possible strategy* in a small game.
+
+Imagine Alice and Bob agree in advance to answer every question with zero. In the game we're about to play, that wins three out of four rounds. **Can they fix the fourth round without spoiling one of the first three?**
+
+We'll run their strategy, prove that it wins three rounds, then see exactly where a perfect strategy would need information the players don't have. You only need to be comfortable with functions and Boolean values. I'll introduce the physics as we go.
+
+::: {.callout-tip}
+## Follow along
+
+Open the [Lean playground](https://live.lean-lang.org/) and paste the Lean blocks into the same file in order. You can also [download the complete Lean file](lean_nonlocality.lean){download="lean_nonlocality.lean"} and run `lean lean_nonlocality.lean` locally. I checked the examples with Lean 4.37.1. They need no imports.
+
+In the editor, put your cursor on a line inside a proof to see what you still have to prove. Lean puts a `⊢` just before that goal.
+:::
+
+## 1. Play four rounds
+
+In the [CHSH game](https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/chsh-game), a referee gives Alice a bit $x$ and Bob a bit $y$. They can agree on a plan beforehand. Once the referee hands out the bits, each player sees only their own bit and they can't communicate.
+
+Alice answers $a$ and Bob answers $b$. They win if their answers **agree**, except when both inputs are 1. Then their answers must **differ**.
+
+| Alice sees $x$ | Bob sees $y$ | To win | Both answer 0 |
+|:--------------:|:------------:|:-------|:-------------:|
+| 0 | 0 | Agree | Win |
+| 0 | 1 | Agree | Win |
+| 1 | 0 | Agree | Win |
+| 1 | 1 | Differ | Lose |
+
+Let's write the strategy in Lean. We'll use `false` for 0 and `true` for 1.
+
+<!-- Pandoc uses the Haskell grammar for highlighting. Keep .lean first for the site's code styles. -->
+
+```{.lean .haskell}
+def alwaysFalse (_ : Bool) : Bool := false
+
+#check alwaysFalse    -- alwaysFalse : Bool → Bool
+#eval alwaysFalse true    -- false
+```
+
+`def` gives a name to a definition. The parentheses describe the input, and the `_` means we won't use it. The second `Bool` is the output type. Everything after `:=` is the body of the function.
+
+`#check` asks for the type. The arrow in `Bool → Bool` says the function takes a Boolean and returns a Boolean. `#eval` runs it. In Python you'd write `alwaysFalse(True)`. In Lean you put a space between the function and its argument.
+
+### Write the referee's rule
+
+On bits, XOR tells us whether two answers differ. In Lean we can write that as `a != b`. The expression `x && y` tells us whether both inputs are 1. A win means these two Boolean results are equal.
+
+```{.lean .haskell}
+abbrev wins (alice bob : Bool → Bool) (x y : Bool) : Prop :=
+  (alice x != bob y) = (x && y)
+
+#check wins alwaysFalse alwaysFalse false false
+```
+
+Read `(alice bob : Bool → Bool)` as two functions of the same type. The referee calls `alice x` and `bob y`. This is where **locality** enters the model. Alice must give the same answer whenever she sees the same $x$, even if Bob's input changes. The same goes for Bob.
+
+The type printed by `#check` ends in `Prop`. That's new. Each side of the `=` computes a `Bool`, while the whole equality is a **proposition**, a statement we can try to prove. We used `abbrev` to give that statement a name Lean can readily unfold.
+
+For an equality between two bits, Lean can decide whether it holds. `decide` gives us the result as a `Bool`, so we can run the four rows in order.
+
+```{.lean .haskell}
+#eval (decide (wins alwaysFalse alwaysFalse false false),
+       decide (wins alwaysFalse alwaysFalse false true),
+       decide (wins alwaysFalse alwaysFalse true false),
+       decide (wins alwaysFalse alwaysFalse true true))
+-- (true, true, true, false)
+```
+
+**Your turn.** Keep Alice's strategy and let Bob return his input. Predict which row they lose. Then replace the second `alwaysFalse` on each line above with `(fun y => y)`, Lean's way of writing an anonymous function.
+
+::: {.callout-note collapse="true"}
+## Check your prediction
+
+You should get `(true, false, true, true)`. Bob now answers 1 whenever he sees 1. That fixes the last row, but it changes his answer in the second row too. He can't tell those two rounds apart.
+:::
+
+## 2. Turn a result into a proof
+
+Let's take the first row and give its proof a name.
+
+```{.lean .haskell}
+theorem firstWin : wins alwaysFalse alwaysFalse false false := by
+  rfl
+
+#check firstWin
+```
+
+The statement after the colon is the type Lean expects the proof to have. `by` starts a sequence of instructions called *tactics* that build the proof. Here we only need one.
+
+To see why `rfl` works, do the computation by hand. Both players answer `false`, so the goal reduces to
+
+```text
+⊢ (false != false) = (false && false)
+```
+
+Both sides reduce again, leaving `false = false`. The tactic `rfl` proves an equality when the two sides are the same after reduction. Now `#check firstWin` prints `firstWin : wins alwaysFalse alwaysFalse false false`. We can use that proof by name.
+
+**Try breaking it.** Change just the last two arguments of `wins` in `firstWin` to `true true`. The answers still agree, but this time the goal reduces to `false = true`. Lean rejects `rfl`. Undo the edit before continuing.
+
+### Combine three proofs
+
+The symbol `∧` means logical “and”. A proof of `p ∧ q` contains a proof of `p` and a proof of `q`. Lean lets us package the proofs in angle brackets.
+
+```{.lean .haskell}
+theorem threeWins :
+    wins alwaysFalse alwaysFalse false false ∧
+    wins alwaysFalse alwaysFalse false true ∧
+    wins alwaysFalse alwaysFalse true false :=
+  ⟨firstWin, rfl, rfl⟩
+```
+
+Read the entries in order. We already have `firstWin`. Lean checks each remaining `rfl` against its own row. This time we supplied the proof directly after `:=`. Whether we write it directly or use tactics, Lean's kernel checks that the proof has the claimed type.
+
+::: {.callout-note collapse="true"}
+## A proof you can read as a program
+
+What would a function that swaps two proofs look like? Here's a small variation on an example from [*Theorem Proving in Lean 4*](https://lean-lang.org/theorem_proving_in_lean4/Introduction/).
+
+```{.lean .haskell}
+theorem and_commutative (p q : Prop) : p ∧ q → q ∧ p :=
+  fun h => ⟨h.right, h.left⟩
+```
+
+The arrow now connects two propositions. Read it as “if `p ∧ q`, then `q ∧ p`”. The function takes evidence `h` for the first conjunction, extracts its two parts and returns them in reverse order. This connection between implication and function types is an instance of the Curry–Howard correspondence.
+:::
+
+## 3. Give one function both inputs
+
+Before trying to prove that a perfect local strategy is impossible, I wanted to check that the winning rule itself was easy to satisfy. Suppose one function sees both inputs and produces both answers.
+
+Let the first answer be a bit `s`. For the second answer, keep `s` if the players need to agree and flip it if they need to differ. XOR does exactly that.
+
+```{.lean .haskell}
+def prBox (s x y : Bool) : Bool × Bool :=
+  (s, s != (x && y))
+
+#eval prBox false true true    -- (false, true)
+#eval prBox true true true     -- (true, false)
+```
+
+`Bool × Bool` is a pair. We can read the first answer with `.1` and the second with `.2`. Both examples win the last row. How do we prove that the box wins for *every* choice of `s`, `x` and `y`?
+
+### Prove a smaller fact first
+
+Call the target bit `t`. The referee takes the XOR of our answers, so we need `s != (s != t)` to give us back `t`. When `s` is 0, we leave `t` alone twice. When `s` is 1, we flip it twice.
+
+```{.lean .haskell}
+theorem cancelBit (s t : Bool) : (s != (s != t)) = t := by
+  cases s
+  · cases t <;> rfl
+  · cases t <;> rfl
+```
+
+`cases s` splits the goal in two, one for `false` and one for `true`. Each bullet `·` starts work on one goal. Inside each bullet, `cases t` splits again. The operator `<;>` runs `rfl` on **each** resulting goal.
+
+We now have four concrete equalities, just like the one in `firstWin`. This time the four cases exhaust every possible value of the two arguments.
+
+```{.lean .haskell}
+theorem prBox_wins (s x y : Bool) :
+    ((prBox s x y).1 != (prBox s x y).2) = (x && y) := by
+  exact cancelBit s (x && y)
+```
+
+`exact` supplies a proof that fits the current goal. Lean unfolds `prBox` and reads the two components. What remains is precisely `cancelBit` with `x && y` in place of `t`.
+
+**Where did we use the extra information?** Fix `s` at 0 and Bob's input at 1. As Alice's input changes from 0 to 1, Bob's answer changes from 0 to 1 too. No single function `bob y` can do that.
+
+If we sample `s` uniformly and independently of the inputs on each round, the resulting pairs have the correlations of a [Popescu–Rohrlich (PR) box](https://www.nature.com/articles/s41598-024-59492-8). Each player individually sees a fair bit, even though together they always win. This hypothetical device exceeds what's possible in quantum mechanics. Our Lean theorem checks the winning equation for each `s`. The observation about probabilities is a separate argument.
+
+## 4. Prove that every local strategy loses a round
+
+Let's go back to two separate functions. We could list all 16 strategies. Each player has two answers to choose in advance, one for each possible input, giving four bits between them. But the table suggests a shorter proof.
+
+Suppose they win the first three rounds. Start with Alice's answer when she sees 1. Which other answers have to match it?
+
+- Row 10 forces Alice's answer at 1 to equal Bob's answer at 0.
+- Row 00 forces Bob's answer at 0 to equal Alice's answer at 0.
+- Row 01 forces Alice's answer at 0 to equal Bob's answer at 1.
+
+Read that chain from start to finish.
+
+$$
+a(1) = b(0) = a(0) = b(1)
+$$
+
+Row 11 needs the two ends of the chain to **differ**. There's our contradiction. Each link works because a local player reuses the same answer across two rows.
+
+### Follow the goal through the proof
+
+In Lean, `¬ P` means `P → False`. To prove it, we can assume `P` and derive a contradiction. Here `P` is the claim that the players win all four rounds.
+
+```{.lean .haskell}
+theorem no_local_deterministic_strategy_wins_all
+    (alice bob : Bool → Bool) :
+    ¬ (wins alice bob false false ∧
+       wins alice bob false true ∧
+       wins alice bob true false ∧
+       wins alice bob true true) := by
+  intro h
+  obtain ⟨h00, h01, h10, h11⟩ := h
+  simp [wins] at h00 h01 h10 h11
+  apply h11
+  rw [h10, ← h00, h01]
+```
+
+Put the cursor just after `intro h`. Lean has given the assumed proof of all four wins the name `h`. The goal is now `False`.
+
+Next, `obtain` unpacks the four proofs, reversing the packaging we used in `threeWins`. The tactic `simp [wins]` unfolds the rule and simplifies the Boolean expressions in those four hypotheses. This is the part of the proof state I find most useful to look at.
+
+```text
+h00 : alice false = bob false
+h01 : alice false = bob true
+h10 : alice true = bob false
+h11 : ¬alice true = bob true
+⊢ False
+```
+
+The last hypothesis rules out equality. Since `h11` takes a proof of equality and returns a contradiction, `apply h11` leaves us with just the equality to prove.
+
+```text
+⊢ alice true = bob true
+```
+
+Finally, `rw` rewrites the goal using the three equalities in our chain.
+
+| Rewrite | What the equality becomes |
+|:--------|:---------------------------|
+| `h10` | `bob false = bob true` |
+| `← h00` | `alice false = bob true` |
+| `h01` | `bob true = bob true` |
+
+The arrow tells Lean to use `h00` backwards. After the last rewrite, the two sides match and `rw` finishes the proof.
+
+**Try it in the editor.** Replace the final line with three lines, `rw [h10]`, `rw [← h00]` and `rw [h01]`. Step through them. What happens if you remove the arrow? Look for the left side of `h00` in the goal just before that rewrite.
+
+### What have we proved about the game?
+
+`threeWins` gives a strategy that wins three rows. The last theorem rules out four for any pair of local deterministic functions. Together they answer the opening question.
+
+If the referee chooses the four rows uniformly, the best classical winning probability is therefore $3/4$. Even if the players share a random seed independent of the inputs, fixing the seed gives one deterministic strategy. Averaging strategies that each win at most $3/4$ of the time can't improve the bound.
+
+That averaging step is on paper. The Lean proof covers the deterministic part. [Players who share an entangled pair of qubits](https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/chsh-game) can win about $85.4\%$ of the time with suitable measurements. So what makes an entangled pair different from two independently prepared qubits?
+
+## 5. A harder example with Bell amplitudes
+
+For our last proof we'll reuse the same pattern of assuming four equations and finding a contradiction. The new challenge is that the unknowns are numbers with infinitely many possible values. Splitting into cases on every value is out of the question.
+
+A single qubit has two amplitudes, one for each basis state. If two qubits are prepared separately in pure states with amplitudes $(u_0,u_1)$ and $(v_0,v_1)$, the amplitudes of the pair are the four products
+
+$$
+(u_0v_0,\ u_0v_1,\ u_1v_0,\ u_1v_1)
+$$
+
+in the order $00, 01, 10, 11$. For a pure state, being entangled means we can't find two pairs of amplitudes that give those products.
+
+### Start with a product we can build
+
+Take $(1,0,0,0)$. Choosing $(1,0)$ for each qubit works. Let's tell Lean that such a choice exists. We'll use `Rat`, Lean's type for rational numbers.
+
+```{.lean .haskell}
+example : ∃ u0 u1 v0 v1 : Rat,
+    u0 * v0 = 1 ∧ u0 * v1 = 0 ∧ u1 * v0 = 0 ∧ u1 * v1 = 0 := by
+  exact ⟨1, 0, 1, 0, by simp⟩
+```
+
+`example` asks Lean to check a proof without giving it a name. The symbol `∃` means “there exists”. The first four entries in the brackets supply actual values, called *witnesses*. The final `by simp` verifies the four equations after substituting them.
+
+### Change one corner
+
+The Bell state $(|00\rangle + |11\rangle)/\sqrt{2}$ has two equal nonzero amplitudes. We can multiply all four amplitudes by $\sqrt{2}$ and work with $(1,0,0,1)$. Any nonzero overall factor can be absorbed into one of the two amplitude pairs and divided back out.
+
+Only the last entry changed. **Can you see why the second entry can no longer be zero?**
+
+The first product $u_0v_0=1$ forces $u_0$ to be nonzero. The last product $u_1v_1=1$ forces $v_1$ to be nonzero. Their product $u_0v_1$ should then be nonzero, but the second entry says it's zero.
+
+To make that step in Lean, we need one fact about rational numbers. Let's ask for its type.
+
+```{.lean .haskell}
+#check Rat.mul_eq_zero
+-- Rat.mul_eq_zero {a b : Rat} : a * b = 0 ↔ a = 0 ∨ b = 0
+```
+
+Read `↔` as “if and only if” and `∨` as “or”. We want the forward direction, called `.mp`. Given a zero product, it tells us that at least one of the factors is zero.
+
+```{.lean .haskell}
+theorem bell_amplitudes_not_product :
+    ¬ ∃ u0 u1 v0 v1 : Rat,
+      u0 * v0 = 1 ∧ u0 * v1 = 0 ∧ u1 * v0 = 0 ∧ u1 * v1 = 1 := by
+  intro h
+  obtain ⟨u0, u1, v0, v1, h00, h01, _h10, h11⟩ := h
+
+  have hu0 : u0 ≠ 0 := by
+    intro hz
+    rw [hz] at h00
+    simp at h00
+
+  have eitherZero : u0 = 0 ∨ v1 = 0 := Rat.mul_eq_zero.mp h01
+  have hv1 : v1 = 0 := eitherZero.resolve_left hu0
+  rw [hv1] at h11
+  simp at h11
+```
+
+The first two lines should look familiar. This time `obtain` gives us both the proposed values and the equations they're supposed to satisfy.
+
+- `have` introduces a local fact. To prove `hu0`, we assume `u0 = 0` and rewrite **inside** `h00`. That would make $0 \cdot v_0 = 1$, which `simp` rules out.
+- `eitherZero` gives us two possibilities. The method `resolve_left` uses `hu0` to rule out the left one, leaving `v1 = 0`.
+- Substituting that into `h11` makes $u_1 \cdot 0 = 1$. The last `simp` closes the goal.
+
+**One last exercise.** The underscore in `_h10` marks a fact we didn't use. Could you prove the same result using that equation and ignoring `h01` instead?
+
+::: {.callout-note collapse="true"}
+## Hint
+
+Start from `h11` to prove `u1 ≠ 0`. Now `Rat.mul_eq_zero.mp h10` forces `v0 = 0` once you eliminate the left possibility. Rewrite in `h00` to finish. Rename `_h10` to `h10` and `h01` to `_h01` when you try it.
+:::
+
+The precise scope matters here. Lean checked factorisation over the rationals. Physical qubits use complex amplitudes, and the same zero-product argument works over the complex numbers. A formal proof of the quantum winning probability would also need a model of states, measurements and probabilities.
+
+What I found useful about these examples was seeing the assumptions in the code. In the game, look at the arguments in `alice x` and `bob y`. In the Bell example, look at `: Rat`. Before trying to finish a proof, it's worth asking what those choices let you claim.
+
+## Resources
+
+- [Lean playground](https://live.lean-lang.org/) and [local installation instructions](https://lean-lang.org/install/) for running the examples.
+- [*Theorem Proving in Lean 4*, chapter on tactics](https://lean-lang.org/theorem_proving_in_lean4/Tactics/) for more practice reading and changing goals.
+- [*Functional Programming in Lean*](https://lean-lang.org/functional_programming_in_lean/) for the programming side of Lean.
+- [IBM Quantum's CHSH lesson](https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/chsh-game) for the quantum strategy and its winning probability.
+- [Mathlib](https://leanprover-community.github.io/) for formalising mathematics with complex numbers, linear algebra and probability.
